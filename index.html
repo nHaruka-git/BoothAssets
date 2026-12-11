@@ -26,8 +26,8 @@
 --stage:#3a3a3d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "M PLUS 1","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth;background:var(--bg)}
+body{--p:50;--card:100%;margin:0;background:linear-gradient(90deg,rgba(20,18,40,.45),rgba(20,18,40,0) 50%),linear-gradient(90deg,var(--navy) 0%,var(--navy) 30%,var(--wine) 70%,#8a1c3f 100%) calc((100 - var(--p))*1%) 0/260% 100%;color:var(--ink);font:16px/1.75 "M PLUS 1","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--pink)}
 h1,h2,h3{font-weight:800;line-height:1.25;margin:0;text-wrap:balance}
@@ -35,11 +35,14 @@ h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
 h2{font-size:clamp(26px,3.4vw,34px)}
 h3{font-size:20px}
 p{margin:0 0 .8em}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
 .band{padding-block:clamp(40px,6vw,80px)}
 .band>.wrap,footer>.wrap{position:relative;z-index:2}
 #bgv{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.band.alt{background:var(--bg2)}
+.band,footer{background:linear-gradient(var(--bg),var(--bg)) 50% 0/var(--card) 100% no-repeat}
+.band.alt{background-image:linear-gradient(var(--bg2),var(--bg2))}
+@media(min-width:1381px){body{--card:calc(1320px - 8vw + 56px)}}
+.band p{max-width:40em}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* header */
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -67,8 +70,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .buy{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;transition:border-color .15s}
 .buy:hover{border-color:var(--pink)}
 /* hero */
-.heroband{--p:50;background:linear-gradient(105deg,var(--navy) 0%,var(--navy) 30%,var(--wine) 70%,#8a1c3f 100%);background-size:260% 100%;background-position:calc((100 - var(--p))*1%) 50%;color:#fff;position:relative;overflow:hidden;isolation:isolate}
-#cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.heroband{color:#fff;position:relative;overflow:hidden;isolation:isolate}
 .heroband .hero{position:relative;z-index:1}
 .heroband{z-index:3}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
@@ -203,7 +205,7 @@ summary::-webkit-details-marker{display:none}
 summary svg{margin-left:auto;transition:transform .2s;color:var(--mute)}
 details[open] summary svg{transform:rotate(180deg)}
 details .a{padding:0 16px 16px;color:var(--mute);font-size:15px}
-footer{border-top:1px solid var(--line);padding-block:28px;font-size:14px;color:var(--mute)}
+footer{background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--bg),var(--bg));background-size:var(--card) 1px,var(--card) 100%;background-position:50% 0;padding-block:28px;font-size:14px;color:var(--mute)}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 /* lightbox */
 dialog{border:0;padding:0;background:none;max-width:min(96vw,1100px);max-height:92vh}
@@ -257,7 +259,7 @@ dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-r
 </div></header>
 
 <main id="top">
-<div class="heroband"><canvas id="cv" aria-hidden="true"></canvas><section class="wrap hero">
+<div class="heroband"><section class="wrap hero">
   <div>
     <span class="draft">2026年11月26日版</span>
     <h1><span class="nb">おっぱい</span><span class="nb">カスタマイザー</span><span class="knobline" aria-hidden="true"></span><small>導入ガイド＆チュートリアル</small></h1>
@@ -482,7 +484,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* compare slider */
 const cmp=$('#cmp');
 const hb=document.querySelector('.heroband');let bgP=50;
-const setP=p=>{p=Math.max(0,Math.min(100,p));cmp.style.setProperty('--p',p+'%');hb.style.setProperty('--p',p);bgP=p;cmp.setAttribute('aria-valuenow',Math.round(p))};
+const setP=p=>{p=Math.max(0,Math.min(100,p));cmp.style.setProperty('--p',p+'%');document.body.style.setProperty('--p',p);bgP=p;cmp.setAttribute('aria-valuenow',Math.round(p))};
 let drag=false;
 const fromEv=e=>{const r=cmp.getBoundingClientRect();setP((e.clientX-r.left)/r.width*100)};
 let demo=0;
@@ -578,110 +580,74 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){setToc
 const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const i=secs.indexOf(en.target);links.forEach((a,j)=>a.classList.toggle('on',j===i));tl.forEach((a,j)=>a.classList.toggle('on',j===i));$('#tocCur').textContent=i>=0?full[i]:'目次';const nv=$('#nav'),a=links[i];if(a.offsetLeft<nv.scrollLeft||a.offsetLeft+a.offsetWidth>nv.scrollLeft+nv.clientWidth)nv.scrollTo({left:a.offsetLeft-16})}})},{rootMargin:'-40% 0px -55% 0px'});
 secs.forEach(s=>s&&io.observe(s));
 
-/* hero background: scene grid + mesh that bulges around the cursor (parallax) */
-{
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,HOVER=matchMedia('(hover: hover)').matches;
-let W=0,H=0,t=0,run=false,vis=true,raf=0,inside=false;
-const m={x:0,y:0,tx:0,ty:0},c={x:0,y:0,tx:0,ty:0};
-const resize=()=>{const r=hb.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);if(!inside){c.x=c.tx=W*.62;c.y=c.ty=H*.5}if(RM)draw()};
-hb.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hb.getBoundingClientRect();c.tx=e.clientX-r.left;c.ty=e.clientY-r.top;inside=true;m.tx=c.tx/W*2-1;m.ty=c.ty/H*2-1});
-hb.addEventListener('pointerleave',()=>{inside=false;m.tx=0;m.ty=0});
-const crosses=(ctx,x0,y0,s,W,H,base,col,cx,cy,rad,hot)=>{ctx.lineWidth=1;for(let x=x0;x<W+s;x+=s)for(let y=y0;y<H+s;y+=s){const d=Math.hypot(x-cx,y-cy),n=d<rad?(1-d/rad)**2:0,L=4+n*5;ctx.strokeStyle=n>.02?`rgba(${hot},${.35+n*.5})`:`rgba(${col},${base})`;ctx.lineWidth=1.6+n*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke()}};
-const grid=()=>{const s=48,ox=-m.x*5,oy=-m.y*4;ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.beginPath();for(let x=((ox%s)+s)%s-s;x<W+s;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=((oy%s)+s)%s-s;y<H+s;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();crosses(ctx,((ox%s)+s)%s-s,((oy%s)+s)%s-s,s,W,H,.2,'255,255,255',c.x,c.y,190,'255,150,190')};
-const mesh=()=>{const sx=70,sy=60,ox=-m.x*21,oy=-m.y*15,rad=Math.min(220,Math.max(140,W*.15));const cols=Math.ceil(W/sx)+3,rows=Math.ceil(H/sy)+3,P=[];
-  for(let j=0;j<rows;j++){P[j]=[];for(let i=0;i<cols;i++){let x=(i-1)*sx+(j%2?sx/2:0)+ox%sx,y=(j-1)*sy+oy%sy;const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d<rad&&d>.1){const f=(1-d/rad)**2*26;x+=dx/d*f;y+=dy/d*f}P[j][i]=[x,y,d]}}
-  ctx.lineWidth=1;
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=P[j][i],n=Math.max(0,1-a[2]/(rad*1.6));ctx.strokeStyle=`rgba(255,${200-n*90|0},${225-n*60|0},${.11+n*.25})`;ctx.beginPath();
-    if(i+1<cols){ctx.moveTo(a[0],a[1]);ctx.lineTo(P[j][i+1][0],P[j][i+1][1])}
-    if(j+1<rows){const b=P[j+1][i];ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);const k=j%2?i+1:i-1;if(k>=0&&k<cols){const e=P[j+1][k];ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1])}}
-    ctx.stroke()}};
-const calm=()=>{const g=ctx.createLinearGradient(0,0,W*.5,0);g.addColorStop(0,'rgba(20,18,40,.45)');g.addColorStop(1,'rgba(20,18,40,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W*.5,H)};
-const draw=()=>{ctx.clearRect(0,0,W,H);mesh();calm()};
-const tick=()=>{t++;
-  if(!HOVER){m.tx=(50-bgP)/50;const r=hb.getBoundingClientRect();m.ty=Math.max(-1,Math.min(1,-r.top/Math.max(1,H)*2))}
-  if(!inside){c.tx=W*(.62+Math.sin(t*.006)*.16);c.ty=H*(.5+Math.sin(t*.0093)*.22)}
-  m.x+=(m.tx-m.x)*.075;m.y+=(m.ty-m.y)*.075;c.x+=(c.tx-c.x)*.12;c.y+=(c.ty-c.y)*.12;
-  draw();if(run)raf=requestAnimationFrame(tick)};
-const start=()=>{if(RM||run||!vis||document.hidden)return;run=true;raf=requestAnimationFrame(tick)};
-const stop=()=>{run=false;cancelAnimationFrame(raf)};
-const hro=new ResizeObserver(resize);hro.observe(hb);
-const hio=new IntersectionObserver(es=>{vis=es[0].isIntersecting;vis?start():stop()});hio.observe(hb);
-document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-resize();start();
-}
-
-/* page background below the hero: faint grid (scroll parallax) + mesh in the side margins */
+/* page background: one mesh across the hero and the side bands, faint grid + crosses on the centre card */
 {
 const cv=document.getElementById('bgv'),ctx=cv.getContext('2d');
-const crosses=(ctx,x0,y0,s,W,H,base,col,cx,cy,rad,hot)=>{ctx.lineWidth=1;for(let x=x0;x<W+s;x+=s)for(let y=y0;y<H+s;y+=s){const d=Math.hypot(x-cx,y-cy),n=d<rad?(1-d/rad)**2:0,L=4+n*5;ctx.strokeStyle=n>.02?`rgba(${hot},${.35+n*.5})`:`rgba(${col},${base})`;ctx.lineWidth=1.6+n*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke()}};
-
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(RM){cv.remove()}else{
-const HOVER=matchMedia('(hover: hover)').matches;
-const CW=1180;
-let W=0,H=0,sy=scrollY,ey=scrollY,raf=0,inside=false;
+const crosses=(x0,y0,s,W,H,base,col,cx,cy,rad,hot)=>{for(let x=x0;x<W+s;x+=s)for(let y=y0;y<H+s;y+=s){const d=Math.hypot(x-cx,y-cy),n=d<rad?(1-d/rad)**2:0,L=4+n*5;ctx.strokeStyle=n>.02?`rgba(${hot},${.35+n*.5})`:`rgba(${col},${base})`;ctx.lineWidth=1.6+n*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke()}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,HOVER=matchMedia('(hover: hover)').matches;
+const k=RM?1:0;
+let W=0,H=0,raf=0,inside=false,t=0,running=false;
 const m={x:0,y:0,tx:0,ty:0},c={x:-999,y:-999,tx:-999,ty:-999};
 const secs=[...document.querySelectorAll('main .band')];
-let ink='0,0,0',tint=[201,42,98];
+let ink='0,0,0',tint=[201,42,98],tints=[];
 const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
 const rgb=s=>(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
 const colorOf=(el,v)=>{probe.style.color=v;el.appendChild(probe);const r=rgb(getComputedStyle(probe).color);probe.remove();return r};
-let tints=[];
 const readColors=()=>{ink=colorOf(document.body,'var(--ink)').join(',');tints=secs.map(sec=>colorOf(sec,'var(--k,var(--pink))'));wake()};
 new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
 const resize=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);wake()};
-const gutter=()=>Math.max(0,(W-CW)/2);
-addEventListener('scroll',()=>{sy=scrollY;wake()},{passive:true});
+/* same width as the centre card in CSS (--card) */
+const bandW=()=>W>1380?(W-(1320-W*.08+56))/2:0;
+addEventListener('scroll',wake,{passive:true});
 addEventListener('resize',resize);
-if(HOVER){addEventListener('pointermove',e=>{c.tx=e.clientX;c.ty=e.clientY;inside=true;m.tx=e.clientX/W*2-1;m.ty=e.clientY/H*2-1;wake()},{passive:true});
-document.addEventListener('pointerleave',()=>{inside=false;wake()})}
+if(HOVER){addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;c.tx=e.clientX;c.ty=e.clientY;inside=true;m.tx=e.clientX/W*2-1;m.ty=e.clientY/H*2-1;wake()},{passive:true});
+document.addEventListener('pointerleave',()=>{inside=false;m.tx=0;m.ty=0;wake()})}
 const curTint=()=>{const mid=H*.5;for(let i=0;i<secs.length;i++){const r=secs[i].getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)return tints[i]||tint}return tint};
-const hero=document.querySelector('.heroband');
-const draw=()=>{ctx.clearRect(0,0,W,H);
-  const top=Math.max(0,hero.getBoundingClientRect().bottom);if(top>=H)return;
-  ctx.save();ctx.beginPath();ctx.rect(0,top,W,H-top);ctx.clip();
-  /* far: grid, moves at 0.6x scroll */
-  const s=48,ox=-m.x*4,oy=-(ey*.6)-m.y*3;
-  ctx.strokeStyle=`rgba(${ink},.045)`;ctx.lineWidth=1;ctx.beginPath();
-  for(let x=((ox%s)+s)%s-s;x<W+s;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H)}
-  for(let y=((oy%s)+s)%s-s;y<H+s;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y)}
-  ctx.stroke();
-  crosses(ctx,((ox%s)+s)%s-s,((oy%s)+s)%s-s,s,W,H,.13,ink,inside?c.x:-999,inside?c.y:-999,160,curTint().join(','));
-  /* keep the reading column quieter */
-  const g0=gutter(),cx0=Math.max(0,g0),cx1=W-cx0;
-  ctx.globalCompositeOperation='destination-out';
-  const fade=ctx.createLinearGradient(cx0,0,cx1,0);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.08,'rgba(0,0,0,.55)');fade.addColorStop(.92,'rgba(0,0,0,.55)');fade.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=fade;ctx.fillRect(cx0,top,cx1-cx0,H-top);
-  ctx.globalCompositeOperation='source-over';
-  /* near: mesh only in wide side margins */
-  const gw=g0+Math.max(16,W*.04)-24;
-  if(gw>=90){
-    const [r,g,b]=curTint(),sx=64,sy2=56,mx=-m.x*12,my=-(ey*.85)-m.y*9,rad=170;
-    for(const side of [0,1]){
-      const x0=side?W-gw:0;
-      ctx.save();ctx.beginPath();ctx.rect(x0,top,gw,H-top);ctx.clip();
-      const cols=Math.ceil(gw/sx)+3,j0=Math.floor((-my)/sy2)-1,rows=Math.ceil(H/sy2)+3,P=[];
-      for(let jj=0;jj<rows;jj++){const j=j0+jj;P[jj]=[];for(let i=0;i<cols;i++){let x=x0+(i-1)*sx+(j%2?sx/2:0)+(mx%sx),y=j*sy2+my;const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(inside&&d<rad&&d>.1){const f=(1-d/rad)**2*22;x+=dx/d*f;y+=dy/d*f}
-        const edge=side?(x-x0)/gw:1-(x-x0)/gw;P[jj][i]=[x,y,inside?d:1e9,Math.max(0,Math.min(1,edge*1.4))]}}
-      ctx.lineWidth=1;
-      for(let jj=0;jj<rows;jj++)for(let i=0;i<cols;i++){const a=P[jj][i],n=Math.max(0,1-a[2]/(rad*1.5));const al=(.07+n*.3)*a[3];if(al<.01)continue;
-        ctx.strokeStyle=n>0?`rgba(${r},${g},${b},${al})`:`rgba(${ink},${al})`;ctx.beginPath();
-        if(i+1<cols){ctx.moveTo(a[0],a[1]);ctx.lineTo(P[jj][i+1][0],P[jj][i+1][1])}
-        if(jj+1<rows){const bb=P[jj+1][i];ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);const k=(j0+jj)%2?i+1:i-1;if(k>=0&&k<cols){const e=P[jj+1][k];ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1])}}
-        ctx.stroke()}
-      ctx.restore()}
-  }
+const draw=(hr)=>{ctx.clearRect(0,0,W,H);
+  const top=hr.top,bot=hr.bottom,band=bandW(),[r,g,b]=curTint(),cy=Math.max(0,bot);
+  /* far: grid on the centre card, 0.92x scroll so it only drifts a little */
+  if(bot<H){
+    ctx.save();ctx.beginPath();ctx.rect(band,cy,W-band*2,H-cy);ctx.clip();
+    const s=72,ox=-m.x*3,oy=-(scrollY*.92)-m.y*2,x0=((ox%s)+s)%s-s,y0=((oy%s)+s)%s-s;
+    ctx.strokeStyle=`rgba(${ink},.045)`;ctx.lineWidth=1;ctx.beginPath();
+    for(let x=x0;x<W+s;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+    for(let y=y0;y<H+s;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+    ctx.stroke();
+    crosses(x0,y0,s,W,H,.13,ink,inside&&c.y>bot?c.x:-999,c.y,160,`${r},${g},${b}`);
+    const g0=Math.max(band,(W-1320)/2),g1=W-g0;
+    ctx.globalCompositeOperation='destination-out';
+    const fade=ctx.createLinearGradient(g0,0,g1,0);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.08,'rgba(0,0,0,.55)');fade.addColorStop(.92,'rgba(0,0,0,.55)');fade.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=fade;ctx.fillRect(g0,cy,g1-g0,H-cy);
+    ctx.globalCompositeOperation='source-over';ctx.restore()}
+  /* near: one lattice, fixed to the page (scrolls 1:1), shown over the hero and in the side bands */
+  ctx.save();ctx.beginPath();let any=false;
+  if(bot>0){ctx.rect(0,top,W,bot-top);any=true}
+  if(band&&bot<H){ctx.rect(0,cy,band,H-cy);ctx.rect(W-band,cy,band,H-cy);any=true}
+  if(!any){ctx.restore();return}
+  ctx.clip();
+  const sx=70,sy=60,ox=-m.x*16,oy=top-m.y*10,rad=Math.min(220,Math.max(140,W*.15));
+  const inHero=c.y<bot,hot=inHero?null:[Math.min(255,r+70),Math.min(255,g+70),Math.min(255,b+70)];
+  const j0=Math.floor(-oy/sy)-1,rows=Math.ceil(H/sy)+3,cols=Math.ceil(W/sx)+3,P=[];
+  for(let jj=0;jj<rows;jj++){const j=j0+jj;P[jj]=[];for(let i=0;i<cols;i++){let x=(i-1)*sx+(j&1?sx/2:0)+ox%sx,y=j*sy+oy;const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d<rad&&d>.1){const f=(1-d/rad)**2*24;x+=dx/d*f;y+=dy/d*f}P[jj][i]=[x,y,d]}}
+  ctx.lineWidth=1;
+  for(let jj=0;jj<rows;jj++)for(let i=0;i<cols;i++){const a=P[jj][i],n=Math.max(0,1-a[2]/(rad*1.6));
+    ctx.strokeStyle=hot&&n>0?`rgba(${hot},${.11+n*.3})`:`rgba(255,${200-n*90|0},${225-n*60|0},${.11+n*.25})`;ctx.beginPath();
+    if(i+1<cols){ctx.moveTo(a[0],a[1]);ctx.lineTo(P[jj][i+1][0],P[jj][i+1][1])}
+    if(jj+1<rows){const bb=P[jj+1][i];ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);const q=(j0+jj)&1?i+1:i-1;if(q>=0&&q<cols){const e=P[jj+1][q];ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1])}}
+    ctx.stroke()}
   ctx.restore()};
-let running=false;
-const tick=()=>{m.x+=(m.tx-m.x)*.08;m.y+=(m.ty-m.y)*.08;ey+=(sy-ey)*.35;c.x+=(c.tx-c.x)*.15;c.y+=(c.ty-c.y)*.15;
-  draw();
-  const busy=Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)>.002||Math.abs(sy-ey)>.3||Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.5;
-  if(busy&&!document.hidden){raf=requestAnimationFrame(tick)}else{running=false;ey=sy;draw()}};
+const tick=()=>{t++;const hr=hb.getBoundingClientRect(),heroOn=hr.bottom>0&&!RM;
+  if(!HOVER){m.tx=(50-bgP)/50;m.ty=0}
+  if(!inside||!HOVER){if(heroOn){c.tx=W*(.62+Math.sin(t*.006)*.16);c.ty=hr.top+hr.height*(.5+Math.sin(t*.0093)*.22)}else{c.tx=c.x;c.ty=-999}}
+  const e1=k||.075,e2=k||.12;m.x+=(m.tx-m.x)*e1;m.y+=(m.ty-m.y)*e1;c.x+=(c.tx-c.x)*e2;c.y+=(c.ty-c.y)*e2;
+  if(c.ty===-999)c.y=-999;
+  draw(hr);
+  const busy=heroOn||Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)>.002||Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.5;
+  if(busy&&!document.hidden){raf=requestAnimationFrame(tick)}else running=false};
 function wake(){if(!running){running=true;raf=requestAnimationFrame(tick)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+addEventListener('input',wake);
 resize();readColors();
-}
 }
 }
 </script>

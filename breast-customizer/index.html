@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おっぱいカスタマイザー 導入ガイド</title>
+<meta name="claude:search" content="VRChatアバター向けUnityツール「おっぱいカスタマイザー」の導入ガイドとチュートリアルのWebサイト。用意するもの、インポート、取り付け、3ステップの初回セットアップ、8本のスライダーの効き方、範囲・服・プレビュー設定、アップロード、よくある質問を順に説明する。白地に明朝の見出し。最初の画面は紺から深紅への帯で、カーソルの周りだけふくらむ三角形のメッシュが背景にあり、本文の下にも薄いグリッドと余白のメッシュが奥行きをもって流れる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800&family=M+PLUS+Rounded+1c:wght@800&family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday tutorial for first-time avatar makers: calm, plain words, one strong first screen
+   IDEA   the product's own slider: a knob you drag in the first screen moves the whole hero from navy (before) to wine (after), as in the BOOTH thumbnails
+   PICTURE before/after compare in a navy-to-wine band; the 03 shape sliders with plum silhouette icons further down
+   COLOUR white page (night: ink navy), navy #1b2142 and wine #6e1430 only in the hero, rose #d6336c for action, plum #6a2a4f for shape icons, gold only for direction arrows
+   TYPE   M PLUS Rounded 1c for the product name, Shippori Mincho B1 for headings (from the thumbnails), M PLUS 1 for text
+   LAYOUT laptop: title left, compare right; setup as one open card at a time; phone: compare, title, then chapters */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12141f);--bg2:light-dark(#f6f3f4,#181b29);--panel:light-dark(#ffffff,#1e2232);--line:light-dark(#e6e0e3,#30354a);
+--ink:light-dark(#1d1a22,#f1eef2);--mute:light-dark(#5f5866,#aea8b6);
+--pink:light-dark(#c92a62,#ff6b9b);--pinkbg:light-dark(#fbe9ef,#3a1c2b);--act:#d6336c;
+--plum:#6a2a4f;--chip:light-dark(#f6edf1,#f4eef6);--gold:light-dark(#b07d12,#e2b04e);
+--navy:#1b2142;--wine:#6e1430;
+--c1:light-dark(#2f6fe0,#5b97ff);--c2:light-dark(#0e9e86,#2fd0b2);--c3:var(--pink);--c4:light-dark(#b8740a,#f2ad45);--c5:light-dark(#6c4fe0,#a08aff);
+--warn:light-dark(#9a5a00,#f0c25e);--warnbg:light-dark(#fff5df,#2e281d);
+--stage:#3a3a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth;background:var(--bg)}
+body{--p:50;--card:100%;margin:0;background:linear-gradient(90deg,rgba(20,18,40,.45),rgba(20,18,40,0) 50%),linear-gradient(90deg,var(--navy) 0%,var(--navy) 30%,var(--wine) 70%,#8a1c3f 100%) calc((100 - var(--p))*1%) 0/260% 100%;color:var(--ink);font:16px/1.75 "M PLUS 1","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--pink)}
+h1,h2,h3{font-weight:800;line-height:1.25;margin:0;text-wrap:balance}
+h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
+h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:20px}
+p{margin:0 0 .8em}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(40px,6vw,80px)}
+.band>.wrap,footer>.wrap{position:relative;z-index:2}
+#bgv{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.band,footer{background:linear-gradient(var(--bg),var(--bg)) 50% 0/var(--card) 100% no-repeat}
+.band.alt{background-image:linear-gradient(var(--bg2),var(--bg2))}
+@media(min-width:1381px){body{--card:calc(1320px - 8vw + 56px)}}
+.band p{max-width:40em}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px;max-width:none}
+.brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap;display:flex;gap:8px;align-items:center}
+.brand b{flex:none;width:28px;height:28px;border-radius:7px;background:var(--act);display:grid;place-items:center;color:#fff}
+.brand b svg{width:17px;height:17px}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--mute);font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px;transition:background .15s,color .15s}
+.nav a:hover{background:var(--bg2);color:var(--ink)}
+.nav a.on{color:var(--ink);background:var(--bg2);box-shadow:inset 0 -2px 0 var(--pink)}
+.tocbtn{display:none;margin-left:auto;align-items:center;gap:8px;min-height:40px;max-width:60%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:border-color .15s}
+.tocbtn:hover,.tocbtn[aria-expanded=true]{border-color:var(--pink)}
+.tocbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tocbtn svg{width:18px;height:18px;transition:transform .2s}
+.tocbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.top.compact .nav{display:none}
+.top.compact .tocbtn{display:inline-flex}
+.toc{position:absolute;top:calc(100% + 6px);right:max(4vw,16px);width:min(340px,calc(100vw - 32px));max-height:calc(100svh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);animation:drop .18s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.toc a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+.toc a:hover{background:var(--bg2)}
+.toc a.on{background:var(--pinkbg);font-weight:700}
+.buy{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;transition:border-color .15s}
+.buy:hover{border-color:var(--pink)}
+/* hero */
+.heroband{color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.heroband .hero{position:relative;z-index:1}
+.heroband{z-index:3}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.draft{display:inline-block;font-size:13px;color:#efe6ec;background:rgba(255,255,255,.08);padding:2px 10px;border-radius:6px;margin-bottom:14px}
+.hero h1{font-family:"M PLUS Rounded 1c","M PLUS 1",sans-serif;font-size:clamp(38px,5.4vw,60px);line-height:1.12;color:#fff}
+.knobline{display:block;position:relative;height:12px;margin:14px 0 4px;max-width:340px}
+.knobline::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(255,255,255,.35)}
+.knobline::after{content:"";position:absolute;left:calc((100 - var(--p))*1% - 6px);top:0;width:12px;height:12px;border-radius:50%;background:#fff}
+.nb{display:inline-block}
+.hero h1 small{display:block;font-family:"Shippori Mincho B1",serif;font-size:.4em;font-weight:700;color:#f1dfe8;letter-spacing:.04em}
+.lead{margin:18px 0 26px;color:#efe6ec;max-width:34em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.sub{color:#fff;font-weight:700;font-size:15px;text-underline-offset:4px}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:12px;background:var(--act);color:#fff;font-weight:700;font-size:17px;text-decoration:none;transition:transform .12s cubic-bezier(.34,1.56,.64,1),filter .15s}
+.cta:hover{filter:brightness(1.08)}
+.cta:active{transform:scale(.96)}
+.cta svg{transition:transform .2s}
+.cta:hover svg{transform:translateY(3px)}
+/* compare */
+.cmp{position:relative;border-radius:16px;overflow:hidden;background:var(--stage);aspect-ratio:500/430;user-select:none;touch-action:pan-y;cursor:ew-resize;--p:50%}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .after{clip-path:inset(0 0 0 var(--p))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff}
+.cmp .knob{position:absolute;top:50%;left:var(--p);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;color:var(--act);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.35);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.cmp:active .knob,.cmp:focus-visible .knob{transform:scale(1.12)}
+.cmp:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.tag{position:absolute;top:12px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px;background:rgba(20,20,24,.72);color:#fff}
+.tag.l{left:12px}.tag.r{right:12px;background:var(--act)}
+.cap{font-size:14px;color:#e6d9e1;margin-top:10px;display:flex;gap:8px;align-items:center}
+/* sections */
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap;position:relative;padding-bottom:16px}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.cols.wide{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps>li{counter-increment:s;position:relative;padding-left:44px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--bg2);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.band.alt ol.steps>li::before{background:var(--panel)}
+ul.dots{margin:0 0 1em;padding-left:1.3em}
+ul.dots li{margin-bottom:.4em}
+ul.dots li::marker{color:var(--k,var(--pink))}
+.note,.warn{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px 16px;margin:18px 0;font-size:15px;line-height:1.65}
+.note{padding:0;color:var(--mute);font-size:14px}
+.note svg{color:var(--mute);width:18px;height:18px;margin-top:3px}
+.warn{background:var(--warnbg);color:var(--ink)}
+.warn svg{color:var(--warn)}
+.warn{border:1px solid rgba(240,194,94,.25)}
+.note p:last-child,.warn p:last-child{margin:0}
+figure{margin:0}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--stage);cursor:zoom-in;padding:0;display:block;width:100%;transition:transform .15s,border-color .15s}
+.shot:hover{border-color:var(--pink)}
+.shot:active{transform:scale(.99)}
+.shot:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.5}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+.copy{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px;margin:14px 0}
+.copy code{flex:1}
+.copy button,.btn{min-height:40px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:8px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s,color .15s}
+.copy button:active,.btn:active{transform:scale(.94)}
+.copy button.ok{background:var(--c2);border-color:var(--c2);color:#fff}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:700;background:var(--bg2)}
+td.k{font-weight:700;white-space:nowrap}
+td.v{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* setup cards: one open at a time */
+.setup{display:flex;gap:14px;align-items:flex-start}
+.st{flex:1 1 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}
+.st.on{flex-grow:5;cursor:default;border-color:var(--c1);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 22px;align-items:start}
+.st.on .sth{grid-column:1/-1}
+.st:not(.on):hover{border-color:var(--c1)}
+.sth{display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer}
+.sth:focus{outline:none}
+.sth:focus-visible{outline:2px solid var(--c1);outline-offset:4px;border-radius:6px}
+.sth em{font-style:normal;color:var(--c1);font-size:14px;font-weight:700}
+.sth b{font-family:"Shippori Mincho B1",serif;font-size:19px;line-height:1.35}
+.st:not(.on) .sth b{font-size:16px}
+.st:not(.on) .shot{opacity:.5;filter:grayscale(.6);pointer-events:none;transition:opacity .2s}
+.st:not(.on):hover .shot{opacity:.8}
+.stb{display:none;flex-direction:column;gap:12px;animation:fadein .35s .12s both}
+.st.on .stb{display:flex}
+.st.flash{animation:flash .7s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c1) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.st{scroll-margin-top:80px}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+.st p,.st li{font-size:15px}
+.st .warn,.st .note{margin:0;font-size:14px}
+.next{align-self:flex-start;margin-top:4px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .12s cubic-bezier(.34,1.56,.64,1),border-color .15s}
+.next:hover{border-color:var(--c1)}
+.next:active{transform:scale(.96)}
+.next svg{transform:rotate(-90deg);width:18px;height:18px}
+/* inspector map */
+.cards{display:grid;gap:10px}
+.cards a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--k);border-radius:12px;padding:12px 16px;transition:transform .15s cubic-bezier(.34,1.56,.64,1),border-color .15s}
+.cards a:hover{transform:translateX(4px);border-color:var(--k)}
+.cards .ci{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k)}
+.cards b{display:block}
+.cards span{font-size:14px;color:var(--mute);line-height:1.5}
+.inspector{position:sticky;top:84px;max-width:340px;margin-inline:auto}
+/* shape picker */
+.picker{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,36px);align-items:start}
+.sl{display:grid;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.sl button{display:grid;grid-template-columns:34px minmax(0,1fr) 84px;gap:12px;align-items:center;text-align:left;min-height:48px;border:0;border-radius:9px;padding:6px 12px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background .15s}
+.sl button:hover{background:var(--bg2)}
+.sl button[aria-selected=true]{background:var(--pinkbg);font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,92,147,.35)}
+.sl button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+.si{width:34px;height:34px;border-radius:8px;background:var(--chip);display:grid;place-items:center}
+.si svg{width:28px;height:28px;fill:var(--plum)}
+.ar{color:var(--gold);font-weight:700;margin:0 .2em}
+.trk{position:relative;height:4px;border-radius:2px;background:var(--line)}
+.trk i{position:absolute;top:50%;left:var(--x,50%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--mute);transition:left .35s cubic-bezier(.34,1.56,.64,1),background .15s}
+[aria-selected=true] .trk i{background:var(--pink)}
+.view{position:sticky;top:84px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pair figure{position:relative}
+.pair .shot{cursor:zoom-in}
+.pair .v{position:absolute;left:8px;top:8px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;background:rgba(20,20,24,.75);color:#fff;font-variant-numeric:tabular-nums}
+.pair figure:last-child .v{background:var(--act)}
+.pair figcaption{font-weight:700;color:var(--ink)}
+.desc{margin-top:14px;font-size:15px;color:var(--mute);min-height:3.2em}
+.desc b{color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+/* faq */
+.faq{display:grid;gap:10px;max-width:820px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:border-color .15s}
+details[open]{border-color:var(--pink)}
+details .a a,.note a{color:var(--pink)}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;font-weight:700;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary svg{margin-left:auto;transition:transform .2s;color:var(--mute)}
+details[open] summary svg{transform:rotate(180deg)}
+details .a{padding:0 16px 16px;color:var(--mute);font-size:15px}
+footer{background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--bg),var(--bg));background-size:var(--card) 1px,var(--card) 100%;background-position:50% 0;padding-block:28px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+/* lightbox */
+#lb{border:0;padding:0;background:none;max-width:min(96vw,1100px);max-height:92vh}
+#lb::backdrop{background:rgba(10,10,14,.82)}
+#lb img{max-height:84vh;width:auto;margin:auto;border-radius:10px}
+#lb p{color:#ddd;text-align:center;font-size:14px;margin:10px 0 0}
+#lb button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center}
+/* language: header toggle (same JA / EN as the tool) and the first-visit chooser */
+.lang{position:relative;flex:none;display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:8px}
+.lang::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:38px;border-radius:6px;background:var(--act);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.lang.en::before{transform:translateX(38px)}
+.lang button{position:relative;width:38px;min-height:30px;border:0;border-radius:6px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:color .15s,transform .12s cubic-bezier(.34,1.56,.64,1)}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed=true]{color:#fff;cursor:default}
+.lang button:active{transform:scale(.92)}
+.lang button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.langdlg{border:0;padding:32px;width:min(440px,calc(100vw - 32px));border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.35);animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+.langdlg::backdrop{background:rgba(14,12,30,.55);animation:fade .28s ease-out}
+.langdlg.out{animation:popout .18s ease-in forwards}
+.langdlg.out::backdrop{animation:fade .18s ease-in reverse forwards}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes popout{to{opacity:0;transform:scale(.98)}}
+@keyframes fade{from{opacity:0}}
+.langh{display:flex;flex-direction:column;gap:4px;margin:0 0 24px;font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px;font-weight:800;line-height:1.35}
+.langh span{font-family:"M PLUS 1",system-ui,sans-serif;font-size:15px;font-weight:500;color:var(--mute)}
+.langbtns{display:grid;gap:12px}
+.langbtns button{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:0 24px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s cubic-bezier(.34,1.56,.64,1),border-color .15s,filter .15s}
+.langbtns button:hover{border-color:var(--pink)}
+.langbtns button:active{transform:scale(.96)}
+.langbtns button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.langbtns b{font-size:20px}
+.langbtns span{font-size:14px;color:var(--mute)}
+.langbtns .pri{background:var(--act);border-color:var(--act);color:#fff}
+.langbtns .pri:hover{border-color:var(--act);filter:brightness(1.08)}
+.langbtns .pri span{color:rgba(255,255,255,.85)}
+.langnote{margin:20px 0 0;font-size:13px;line-height:1.6;color:var(--mute)}
+.langnote span{display:block}
+html[lang=en] .band p{max-width:36em}
+@media(max-width:900px){.hero,.cols,.cols.wide,.picker{grid-template-columns:minmax(0,1fr)}.setup{flex-direction:column;align-items:stretch}.st,.st.on{flex:none}.st.on{display:flex}.st:not(.on) .shot{display:none}.view,.inspector{position:static}.hero .cmpbox{order:-1}}
+@media(max-width:600px){.brand span{display:none}table{font-size:14px}th,td{padding:9px 10px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:700}td.k{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-slide" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.6-2 2.6-4 2.6S8.5 4.6 8 3z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="m8 5-4 4 4 4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+<symbol id="i-lr" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+<symbol id="i-range" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" /><path d="M12 3.5v2M12 18.5v2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+<symbol id="s0" viewBox="0 0 28 28"><circle cx="9" cy="15" r="7.5"/><circle cx="19" cy="15" r="7.5"/></symbol>
+<symbol id="s1" viewBox="0 0 28 28"><path d="M8 7c9-1 15 5 14 11-1 5-7 6-14 6z"/><path d="M4 12V4M1.5 6.5 4 4l2.5 2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s2" viewBox="0 0 28 28"><path d="M3 6c10 0 17 4 17 10s-7 8-17 8z"/><path d="M21 21h6M24.5 18.5 27 21l-2.5 2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s3" viewBox="0 0 28 28"><path d="M14 9c-3-5-12-4-12 3 0 6 7 9 12 11 5-2 12-5 12-11 0-7-9-8-12-3z"/><path d="M3 26h22" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s4" viewBox="0 0 28 28"><path d="M10 4c7 3 14 8 14 11s-7 8-14 10z"/><path d="M2 15h6M4.5 12.5 2 15l2.5 2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s5" viewBox="0 0 28 28"><path d="M10 3c5 4 13 10 13 16 0 4-5 6-13 6z"/><path d="M4 5v18M1.5 20.5 4 23l2.5-2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s6" viewBox="0 0 28 28"><circle cx="7" cy="15" r="6"/><circle cx="21" cy="15" r="6"/><path d="M11.5 15h5M14 13.5" fill="none" stroke="#f4eef6" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s7" viewBox="0 0 28 28"><circle cx="12" cy="16" r="6"/><circle cx="21" cy="16" r="6"/><path d="M3 4v20M.8 6.5 3 4l2.2 2.5M.8 21.5 3 24l2.2-2.5" fill="none" stroke="#6a2a4f" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><b><svg class="i"><use href="#i-slide"/></svg></b><span data-t>おっぱいカスタマイザー</span></a>
+  <nav class="nav" id="nav" aria-label="章" data-aria="Chapters">
+    <a href="#prep">用意</a><a href="#import">導入</a><a href="#attach">取り付け</a><a href="#setup">セットアップ</a><a href="#screen">画面</a><a href="#shape">形</a><a href="#range">範囲</a><a href="#cloth">服</a><a href="#preview">プレビュー</a><a href="#upload">アップロード</a><a href="#faq">困ったとき</a>
+  </nav>
+  <button class="tocbtn" id="tocbtn" type="button" aria-expanded="false" aria-controls="toc"><span id="tocCur">目次</span><svg class="i"><use href="#i-chev"/></svg></button>
+  <div class="lang" id="langSw" role="group" aria-label="言語 / Language"><button type="button" data-lang="ja" aria-pressed="true" title="日本語">JA</button><button type="button" data-lang="en" aria-pressed="false" title="English">EN</button></div>
+  <a class="buy bl" href="https://booth.pm/ja/items/9215409">BOOTH</a>
+  <div class="toc" id="toc" hidden></div>
+</div></header>
+
+<main id="top">
+<div class="heroband"><section class="wrap hero">
+  <div>
+    <span class="draft" data-t="ver">2026年11月26日版</span>
+    <h1 data-t="h1"><span class="nb">おっぱい</span><span class="nb">カスタマイザー</span><span class="knobline" aria-hidden="true"></span><small>導入ガイド＆チュートリアル</small></h1>
+    <p class="lead" data-t="lead">VRChat アバターの胸の形を、Unity 上でスライダーを動かすだけで変えられるツールです。8 本のスライダーで形を変えると、胸に重なる服も一緒についてきます。元のデータは書き換えないので、外せばいつでも元どおりです。</p>
+    <div class="ctas"><a class="cta" href="#prep"><span data-t="cta">導入をはじめる</span><svg class="i"><use href="#i-down"/></svg></a><a class="sub bl" data-t="sub" href="https://booth.pm/ja/items/9215409">BOOTH の商品ページ</a></div>
+  </div>
+  <div class="cmpbox">
+    <div class="cmp" id="cmp" tabindex="0" role="slider" aria-label="変更前と変更後の比較" data-aria="cmpl" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <img src="img/hero-before.png" alt="元の形" data-alt="a_before" width="500" height="430">
+      <img class="after" src="img/hero-after.png" alt="「大きく」を少し上げた形" data-alt="a_after" width="500" height="430">
+      <span class="tag l" data-t="tagl">元の形</span><span class="tag r" data-t="tagr">変更後</span>
+      <span class="bar"></span><span class="knob"><svg class="i"><use href="#i-lr"/></svg></span>
+    </div>
+    <p class="cap" data-t="cap">「大きく」を少し上げた例</p>
+  </div>
+</section></div>
+
+
+<section class="band" id="prep"><div class="wrap">
+  <div class="sh"><h2 data-t="h_prep">用意するもの</h2></div>
+  <div class="cols wide">
+    <div>
+      <div class="tbl"><table class="stack">
+        <thead data-t="th_prep"><tr><th>必要なもの</th><th>バージョン</th><th>説明</th></tr></thead>
+        <tbody data-t="tb_prep">
+          <tr><td class="k">Unity</td><td class="v">2022.3 系</td><td>VRChat 指定のバージョン</td></tr>
+          <tr><td class="k">VRChat SDK - Avatars</td><td>VCC / ALCOM で導入</td><td>アバターのアップロードに使うもの</td></tr>
+          <tr><td class="k">NDMF<br><span class="small">Non-Destructive Modular Framework</span></td><td class="v">1.5.0 以上</td><td>非破壊ツールの土台</td></tr>
+          <tr><td class="k">Modular Avatar</td><td class="v">1.0.0 以上</td><td>NDMF と一緒に入れるのが一般的</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:18px" data-t="p_prep1">NDMF と Modular Avatar は、VCC（VRChat Creator Companion）または ALCOM でプロジェクトに追加します。どちらも入っていない場合は、VCC の「Settings → Packages」で次のリポジトリを追加します。</p>
+      <div class="copy"><code class="mono" id="vpm">https://vpm.nadena.dev/vpm.json</code><button type="button" id="copyBtn"><svg class="i"><use href="#i-copy"/></svg><span>コピー</span></button></div>
+      <p data-t="p_prep2">そのあと、プロジェクトの「Manage Project」で Modular Avatar を「＋」で追加してください（NDMF も自動で入ります）。</p>
+    </div>
+    <div>
+      <figure><button class="shot" type="button"><img src="img/deps-check.png" alt="前提パッケージの確認画面" data-alt="a_deps" width="480" height="280" loading="lazy"></button><figcaption data-t="c_deps">前提パッケージの確認画面。すべて緑なら準備 OK です</figcaption></figure>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><div data-t="n_deps"><p>前提パッケージが足りないまま Unity を開くと、この確認ウィンドウが自動で表示されます。</p><p>あとから確認したいときは、メニューの <b>Tools → nHaruka → Breast Customizer → 前提パッケージの確認</b> から開けます。</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="import"><div class="wrap">
+  <div class="sh"><h2 data-t="h_import">導入（インポート）</h2></div>
+  <div class="cols">
+    <div>
+      <ol class="steps" data-t="ol_import">
+        <li><a href="https://booth.pm/ja/items/9215409">BOOTH の商品ページ</a>からファイルをダウンロードします。</li>
+        <li>ダウンロードした <b>.unitypackage</b> を、Unity のプロジェクトウィンドウにドラッグ＆ドロップします（またはダブルクリック）。</li>
+        <li>「Import Unity Package」の画面が出たら、すべてにチェックが入った状態で <b>Import</b> を押します。</li>
+        <li>プロジェクトウィンドウに <b>Assets → nHaruka → BreastCustomizer</b> フォルダができていれば完了です。</li>
+      </ol>
+    </div>
+    <figure><button class="shot" type="button"><img src="img/import-folder.png" alt="インポート後の BreastCustomizer フォルダ" data-alt="a_import" width="1000" height="563" loading="lazy"></button><figcaption data-t="c_import">インポート後のフォルダ。青い箱のアイコンの「BreastCustomizer」がアバターに置くプレハブです</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="attach"><div class="wrap">
+  <div class="sh"><h2 data-t="h_attach">アバターに取り付ける</h2></div>
+  <div class="cols wide">
+    <div>
+      <ol class="steps" data-t="ol_attach">
+        <li>シーンにアバターを置き、ヒエラルキー（左側の一覧）にアバターが表示されていることを確認します。</li>
+        <li>プロジェクトウィンドウの <b>BreastCustomizer</b>（青い箱のアイコン）を、ヒエラルキーの<b>アバターの名前の上</b>にドラッグ＆ドロップします。</li>
+        <li>アバターの中（一段下）に「BreastCustomizer」が入れば OK です。</li>
+      </ol>
+      <div class="warn"><svg class="i"><use href="#i-warn"/></svg><div data-t="w_attach"><p>必ず<b>アバターの中</b>に入れてください。アバターの外（シーンの一番上）に置くと動きません。</p><p>1 体のアバターに入れるのは 1 つだけにしてください。</p></div></div>
+    </div>
+    <figure style="max-width:340px"><button class="shot" type="button"><img src="img/hierarchy.png" alt="アバターの中に BreastCustomizer が入ったヒエラルキー" data-alt="a_hier" width="380" height="410" loading="lazy"></button><figcaption data-t="c_hier">アバターの中に BreastCustomizer が入った状態</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt" id="setup" style="--k:var(--c1)"><div class="wrap">
+  <div class="sh"><h2 data-t="h_setup">初回セットアップ（3 ステップで完了）</h2></div>
+  <p style="max-width:62ch" data-t="p_setup">ヒエラルキーで BreastCustomizer をクリックすると、右側のインスペクターに設定画面が出ます。<b>身体 → 服 → 胸ボーン</b>の順に 3 つだけ聞かれます。青く光っている行が今やる項目です。画面右上の <b>JA / EN</b> で日本語・英語を切り替えられます。</p>
+  <div class="setup" id="setupCards" style="margin-top:22px">
+    <div class="st on" data-i="0">
+      <button class="sth" type="button" aria-expanded="true" data-t="s1h"><em>ステップ 1</em><b>身体のメッシュを指定</b></button>
+      <button class="shot" type="button"><img src="img/setup-1-body.png" alt="ステップ1：体の欄" data-alt="a_s1" width="480" height="275" loading="lazy"></button>
+      <div class="stb">
+        <p data-t="s1p">「体」の欄に、アバターの<b>身体（素肌）のメッシュ</b>を指定します。ヒエラルキーから該当するオブジェクト（多くは「Body」「Body_Base」など）を欄にドラッグ＆ドロップするか、欄の右端の ◎ を押して一覧から選びます。</p>
+        <div class="note"><svg class="i"><use href="#i-info"/></svg><p data-t="s1n">間違ったメッシュを入れると「〇〇には胸ボーンのウェイトが乗っていません」と表示され、正しい候補のボタンが出ます。押すだけで直せます。</p></div>
+        <button class="next" type="button" data-go="1"><span data-t="s1x">次へ：服を指定</span><svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="st" data-i="1">
+      <button class="sth" type="button" aria-expanded="false" data-t="s2h"><em>ステップ 2</em><b>胸に被っている服を指定</b></button>
+      <button class="shot" type="button"><img src="img/setup-2-cloth.png" alt="ステップ2：服の一覧" data-alt="a_s2" width="480" height="375" loading="lazy"></button>
+      <div class="stb">
+        <p data-t="s2p">ブラやトップスなど、<b>胸に重なっている服のメッシュ</b>を「服」の一覧に入れます。右下の <b>＋</b> で欄を増やし、服のオブジェクトをドラッグ＆ドロップします。</p>
+        <ul class="dots" data-t="s2u">
+          <li>胸の下まで届く<b>ハイウエストのスカート</b>なども入れてください。入れないと胸の下で突き抜けることがあります。</li>
+          <li>初期状態では非表示の服も入れて大丈夫です。</li>
+          <li>服がないときは「<b>服なしで次へ</b>」を押します。</li>
+        </ul>
+        <button class="next" type="button" data-go="2"><span data-t="s2x">次へ：胸ボーンを指定</span><svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="st" data-i="2">
+      <button class="sth" type="button" aria-expanded="false" data-t="s3h"><em>ステップ 3</em><b>胸のボーンを指定</b></button>
+      <button class="shot" type="button"><img src="img/setup-3-bones.png" alt="ステップ3：胸ボーンの自動検出" data-alt="a_s3" width="480" height="355" loading="lazy"></button>
+      <div class="stb">
+        <p data-t="s3p">「<b>胸ボーンの自動検出</b>」ボタンを押すと、左右の胸のボーンが自動で入ります。ほとんどのアバターはこれだけで OK です。</p>
+        <div class="warn"><svg class="i"><use href="#i-warn"/></svg><p data-t="s3w">「胸ボーンが見つかりませんでした」と出たら、Armature の中から胸のボーン（名前に Breast・Bust・Mune などが入っていることが多い）を探して、左右それぞれの欄にドラッグ＆ドロップしてください。</p></div>
+        <a class="next" href="#screen"><span data-t="s3x">次へ：設定画面の見かた</span><svg class="i"><use href="#i-chev"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="screen"><div class="wrap">
+  <div class="sh"><h2 data-t="h_screen">設定画面の見かた</h2></div>
+  <div class="cols">
+    <div>
+      <p data-t="p_screen">3 ステップが終わると、設定画面が 5 つのカード（01〜05）に切り替わります。普段さわるのは主に <b>03 形</b> です。</p>
+      <div class="cards" id="cards"></div>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><p data-t="n_screen">スライダー右の ↻ ボタンで、その項目だけ初期値に戻せます。03 形の下の「<b>形のリセット</b>」で 8 本まとめて戻せます。</p></div>
+    </div>
+    <figure class="inspector"><button class="shot" type="button"><img src="img/inspector.png" alt="セットアップ後の設定画面" data-alt="a_insp" width="480" height="980" loading="lazy"></button><figcaption data-t="c_insp">セットアップ後の設定画面</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt" id="shape" style="--k:var(--c3)"><div class="wrap">
+  <div class="sh"><h2 data-t="h_shape">形を変える</h2></div>
+  <p style="max-width:66ch" data-t="p_shape">スライダーを左右に動かすと、シーンビューのアバターがすぐに変わります。<b>真ん中（0）が元の形</b>で、項目名の「左 ⇔ 右」がそれぞれの向きの変化です（「小さく ⇔ 大きく」だけは 100% が元の大きさ）。項目を選ぶと、こまねで左右に動かした例が見られます（大きさは 80% / 120%、それ以外は −0.6 / +0.6）。</p>
+  <div class="picker" style="margin-top:22px">
+    <div class="sl" id="sl" role="tablist" aria-label="形のスライダー" data-aria="sll" aria-orientation="vertical"></div>
+    <div class="view" id="view" role="tabpanel">
+      <div class="pair">
+        <figure><span class="v" id="lv"></span><button class="shot" type="button"><img id="li" alt="" width="500" height="390"></button><figcaption id="lc"></figcaption></figure>
+        <figure><span class="v" id="rv"></span><button class="shot" type="button"><img id="ri" alt="" width="500" height="390"></button><figcaption id="rc"></figcaption></figure>
+      </div>
+      <p class="desc" id="desc"></p>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:56px">
+    <div>
+      <h3 data-t="h_wipe">変形ワイプ（小窓）で確認する</h3>
+      <p style="margin-top:10px" data-t="p_wipe">スライダーにマウスを乗せると、シーンビューの右下に胸を<b>真横と正面から見た小窓（ワイプ）</b>が出て、矢印と文字でどちらに変わるかを教えてくれます。小窓はドラッグで動かせ、左上の角で大きさを変えられます（ダブルクリックで元に戻ります）。</p>
+      <h3 style="margin-top:28px" data-t="h_more">もっと大きく動かしたいとき</h3>
+      <p style="margin-top:10px" data-t="p_more">各スライダーの数値の右にある小さなグラフのアイコンのボタンを押すと、そのスライダーだけの追加設定が開きます。</p>
+      <ul class="dots" data-t="u_more">
+        <li><b>調整幅 3 倍</b>：スライダーの動く範囲を 3 倍に広げます。大きく動かすと形が破綻（三角形が裏返る）することがあるので、少しずつ試してください。</li>
+        <li><b>影響範囲の拡縮</b>：そのスライダーの変形がかかる範囲だけを広げたり狭めたりします。</li>
+      </ul>
+      <div class="warn"><svg class="i"><use href="#i-warn"/></svg><p data-t="w_more">「〇 枚の三角形が裏返っています」という黄色い警告が出たら、動かしすぎのサインです。スライダーを少し戻してください。</p></div>
+    </div>
+    <figure><button class="shot" type="button"><img src="img/wipe.png" alt="シーンビュー右下の変形ワイプ" data-alt="a_wipe" width="900" height="625" loading="lazy"></button><figcaption data-t="c_wipe">シーンビュー右下のワイプ。常に出しておきたいときは 05 プレビューの「常に表示」をオン</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="range" style="--k:var(--c2)"><div class="wrap">
+  <div class="sh"><h2 data-t="h_range">動かす範囲を調整する</h2></div>
+  <div class="cols">
+    <figure><button class="shot" type="button"><img src="img/range-view.png" alt="範囲表示をオンにした状態" data-alt="a_range" width="550" height="430" loading="lazy"></button><figcaption data-t="c_range">範囲表示をオンにした状態（ピンクの線は胸の向きと付け根の目安）</figcaption></figure>
+    <div>
+      <p data-t="p_range">「範囲表示」にチェックを入れると、どこまでが変形するかが色で表示されます。</p>
+      <ul class="dots" data-t="u_range">
+        <li><b>影響範囲</b>：赤い部分（しっかり動く部分）の広さ。<b>赤い部分で胸全体が覆われる</b>ように合わせるのが目安です。</li>
+        <li><b>影響範囲のぼかし</b>：その外側で、動きをなめらかに 0 にしていく幅。境目に段差が出るときは大きくします。</li>
+      </ul>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><div data-t="n_range"><p>範囲は形より先に合わせておくのがおすすめです。範囲を変えると、同じスライダーの値でも効き方が変わります。</p><p>通常は初期値（影響範囲 25・ぼかし 50）のままで問題ありません。</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="cloth" style="--k:var(--c4)"><div class="wrap">
+  <div class="sh"><h2 data-t="h_cloth">服の追従を調整する</h2></div>
+  <div class="cols wide">
+    <div class="tbl"><table class="stack">
+      <thead data-t="th_cloth"><tr><th>項目</th><th>初期値</th><th>説明</th></tr></thead>
+      <tbody data-t="tb_cloth">
+        <tr><td class="k">胸まわりのウェイト補正</td><td class="v">オン</td><td>服が胸の揺れ（PhysBone）についてくるようにします。基本はオンのまま</td></tr>
+        <tr><td class="k">ウェイト補正の強さ</td><td class="v">1</td><td>補正のかかり具合。服の揺れ方が不自然なときに下げます</td></tr>
+        <tr><td class="k">服との隙間</td><td class="v">0.002 m</td><td>体と服の間に残す距離。服が肌に埋まるときに少し上げます</td></tr>
+        <tr><td class="k">揺れの想定角度</td><td class="v">15°</td><td>胸が揺れてこの角度まで動いても服が突き抜けないように押し出します。0 にすると静止姿勢だけを見ます</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note" style="margin:0"><svg class="i"><use href="#i-info"/></svg><div data-t="n_cloth"><p>スライダーを動かしている間は軽い簡易表示なので、服が少し埋まって見えることがあります。手を離して数秒すると、押し出しまで含めた正しい表示に更新されます。</p><p>「揺れの想定角度」による押し出しは処理が重いため、アップロード時だけ反映されます。</p></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="preview" style="--k:var(--c5)"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="sh"><h2 data-t="h_preview">プレビューの設定</h2></div>
+      <ul class="dots" data-t="u_preview">
+        <li><b>プレビュー表示</b>：シーンビューでの変形表示のオン／オフ。</li>
+        <li><b>変形ワイプ</b>：スライダーにマウスを乗せたときの小窓。「常に表示」「矢印」「文字」も選べます。</li>
+        <li><b>プレビュー再計算</b>：服を着せ替えたあとなど、表示が古いままのときに押します。</li>
+      </ul>
+    </div>
+    <div id="upload" style="--k:var(--pink)">
+      <div class="sh"><h2 data-t="h_upload">アップロードと元に戻す方法</h2></div>
+      <p data-t="p_upload">特別な操作は要りません。いつもどおり VRChat SDK のコントロールパネルから <b>Build &amp; Publish</b> するだけで、設定した形がアップロード用のアバターに反映されます。</p>
+      <ul class="dots" data-t="u_upload">
+        <li>元の形に戻したいときは、アバターの中の <b>BreastCustomizer を削除</b>するか、オブジェクトを非表示（チェックを外す）にするだけです。</li>
+        <li>Unity 上の元のメッシュは変更されないので、何度でもやり直せます。</li>
+      </ul>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><p data-t="n_upload">アップロード前に確認したいときは、Unity の再生ボタン（▶）を押すと、アップロード時と同じ処理をかけた状態を確認できます（NDMF の機能）。</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="faq"><div class="wrap">
+  <div class="sh"><h2 data-t="h_faq">困ったとき（よくある質問）</h2></div>
+  <div class="faq" id="faqList"></div>
+</div></section>
+</main>
+
+<canvas id="bgv" aria-hidden="true"></canvas>
+<footer><div class="wrap"><span data-t="foot">おっぱいカスタマイザー（Breast Customizer）· nHaruka · <a href="https://booth.pm/ja/items/9215409">BOOTH</a></span><span data-t="ver">2026年11月26日版</span></div></footer>
+
+<dialog id="lb"><button type="button" id="lbx" aria-label="閉じる" data-aria="close"><svg class="i"><use href="#i-x"/></svg></button><img id="lbi" alt=""><p id="lbc"></p></dialog>
+
+<dialog class="langdlg" id="langDlg" aria-labelledby="langH">
+  <p class="langh" id="langH">言語を選んでください<span lang="en">Choose your language</span></p>
+  <div class="langbtns">
+    <button type="button" data-lang="ja" lang="ja"><b>日本語</b><span>日本語で読む</span></button>
+    <button type="button" data-lang="en" lang="en"><b>English</b><span>Read in English</span></button>
+  </div>
+  <p class="langnote">あとから右上の JA / EN で切り替えられます。<span lang="en">You can switch anytime with JA / EN at the top right.</span></p>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let lang='ja';
+const EN=()=>lang==='en';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* compare slider */
+const cmp=$('#cmp');
+const hb=document.querySelector('.heroband');let bgP=50;
+const setP=p=>{p=Math.max(0,Math.min(100,p));cmp.style.setProperty('--p',p+'%');document.body.style.setProperty('--p',p);bgP=p;cmp.setAttribute('aria-valuenow',Math.round(p))};
+let drag=false;
+const fromEv=e=>{const r=cmp.getBoundingClientRect();setP((e.clientX-r.left)/r.width*100)};
+let demo=0;
+cmp.addEventListener('pointerdown',e=>{demo=-1;drag=true;cmp.setPointerCapture(e.pointerId);fromEv(e)});
+cmp.addEventListener('pointermove',e=>{if(drag)fromEv(e)});
+cmp.addEventListener('pointerup',()=>drag=false);
+cmp.addEventListener('pointercancel',()=>drag=false);
+cmp.addEventListener('keydown',e=>{demo=-1;const v=+cmp.getAttribute('aria-valuenow');if(e.key==='ArrowLeft'){setP(v-5);e.preventDefault()}if(e.key==='ArrowRight'){setP(v+5);e.preventDefault()}});
+
+/* setup cards */
+const sts=[...document.querySelectorAll('.st')];
+const openSt=(i,focus)=>{sts.forEach((c,j)=>{c.classList.toggle('on',j===i);c.classList.remove('flash');c.querySelector('.sth').setAttribute('aria-expanded',j===i)});const c=sts[i];void c.offsetWidth;c.classList.add('flash');if(focus){c.querySelector('.sth').focus({preventScroll:true});const r=c.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.5)c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
+sts.forEach((c,i)=>c.addEventListener('click',e=>{if(!c.classList.contains('on')){openSt(i,0);e.stopPropagation()}}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openSt(+b.dataset.go,1)}));
+
+/* first-load hint: the knob sweeps once (after the language is chosen) */
+const startDemo=()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&demo===0){const t0=performance.now()+600;const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;const keys=[[0,50],[.3,88],[.72,12],[1,50]],D=3200;const step=t=>{if(demo<0)return;const k=Math.max(0,Math.min(1,(t-t0)/D));let i=0;while(i<keys.length-2&&k>keys[i+1][0])i++;const [k0,v0]=keys[i],[k1,v1]=keys[i+1];setP(v0+(v1-v0)*ease((k-k0)/(k1-k0)));if(k<1)demo=requestAnimationFrame(step)};demo=requestAnimationFrame(step)}};
+
+/* copy */
+const cb=$('#copyBtn');
+cb.addEventListener('click',async()=>{const t=cb.querySelector('span');try{await navigator.clipboard.writeText($('#vpm').textContent);cb.classList.add('ok');t.textContent=EN()?'Copied':'コピーしました'}catch(e){t.textContent=EN()?'Select it and copy':'選択してコピーしてください';const r=document.createRange();r.selectNodeContents($('#vpm'));getSelection().removeAllRanges();getSelection().addRange(r)}setTimeout(()=>{cb.classList.remove('ok');t.textContent=EN()?'Copy':'コピー'},1800)});
+
+
+/* inspector cards */
+const cards=[
+ ['01 対象','var(--c1)','i-target','セットアップで指定した体・服・胸ボーン。あとから変更したいときはここで直します','#setup'],
+ ['02 範囲','var(--c2)','i-range','どこまでを「胸」として動かすか（影響範囲）','#range'],
+ ['03 形','var(--c3)','i-grid','胸の形を変える 8 本のスライダー。メインの操作です','#shape'],
+ ['04 服','var(--c4)','i-shirt','服の追従のしかた（ウェイト補正・すき間・揺れ対策）','#cloth'],
+ ['05 プレビュー','var(--c5)','i-cam','シーンビューでの見え方の設定','#preview']];
+const cardsEn=['01 Targets','02 Range','03 Shape','04 Clothes','05 Preview'];
+const renderCards=()=>{$('#cards').innerHTML=cards.map((c,i)=>`<a href="${c[4]}" style="--k:${c[1]}"><span class="ci"><svg class="i"><use href="#${c[2]}"/></svg></span><b>${EN()?cardsEn[i]:c[0]}</b></a>`).join('')};
+renderCards();
+
+/* shape picker */
+const S=[
+ ['小さく','大きく','胸全体の大きさ。単位は %（100 が元のまま）','shape-size-80','shape-size-120','80%','120%'],
+ ['上部ボリューム 少','大','胸の上側（デコルテ寄り）のふくらみ','shape-upper-minus','shape-upper-plus'],
+ ['短く','長く','前への突き出し具合。先端の丸みは保たれます','shape-length-minus','shape-length-plus'],
+ ['細く','太く','横幅。「短く」と組み合わせると平たい形に','shape-width-minus','shape-width-plus'],
+ ['つぶす','尖らせる','左＝先を引っ込めて横に広げる、右＝円すい形。体積は変わりません','shape-point-minus','shape-point-plus'],
+ ['上を向く','垂れる','胸の向き（ツンと上向き ⇔ 重さで下がる）','shape-droop-minus','shape-droop-plus'],
+ ['寄せる','離す','左右の胸の間隔','shape-gap-minus','shape-gap-plus'],
+ ['位置を下げる','上げる','胸の位置の上下','shape-height-down','shape-height-up']];
+/* English labels are the tool's own (BreastCustomizer_Localizer.cs) */
+const SE=[
+ ['Smaller','Larger','Overall size, in % (100 = unchanged)'],
+ ['Upper Fullness Less','More','Fullness of the upper part, toward the collarbone'],
+ ['Shorter','Longer','How far the breast projects forward. The tip stays rounded'],
+ ['Slimmer','Broader','Width. Combine with Shorter for a flattened shape'],
+ ['Flatter','Pointier','Left = tip pulled in and widened, right = cone. Volume is kept'],
+ ['Perkier','Saggier','Direction: lifted upward ⇔ hanging down with weight'],
+ ['Closer','Farther apart','Spacing between the left and right breasts'],
+ ['Lower','Higher','Vertical position']];
+const SL=i=>EN()?SE[i]:S[i];
+const tabLabel=i=>{const s=SL(i);return esc(s[0])+'<span class="ar">⇔</span>'+esc(s[1])};
+const sl=$('#sl');
+sl.innerHTML=S.map((s,i)=>`<button type="button" role="tab" id="t${i}" aria-controls="view" aria-selected="false" tabindex="-1"><span class="si"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#s${i}"/></svg></span><span class="lbl">${tabLabel(i)}</span><span class="trk"><i></i></span></button>`).join('');
+const tabs=[...sl.children];
+let cur=0;
+const pick=(i,focus)=>{cur=i;const s=S[i],l=SL(i),en=EN();
+ tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1;t.querySelector('i').style.setProperty('--x','50%')});
+ if(focus)tabs[i].focus();
+ $('#li').src='img/'+s[3]+'.png';$('#li').alt=en?'Moved toward '+l[0]:l[0]+'に動かした例';$('#ri').src='img/'+s[4]+'.png';$('#ri').alt=en?'Moved toward '+l[1]:l[1]+'に動かした例';
+ $('#lv').textContent=s[5]||'−0.6';$('#rv').textContent=s[6]||'+0.6';
+ $('#lc').textContent=(en?'Left: ':'左：')+l[0];$('#rc').textContent=(en?'Right: ':'右：')+l[1];
+ $('#desc').innerHTML='<b>'+tabLabel(i)+'</b>'+(en?' — ':'　')+esc(l[2]);
+ sl.dataset.cur=i};
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){pick((i+1)%S.length,1);e.preventDefault()}if(e.key==='ArrowUp'){pick((i+S.length-1)%S.length,1);e.preventDefault()}})});
+const nudge=x=>tabs[cur].querySelector('i').style.setProperty('--x',x);
+document.querySelectorAll('.pair figure').forEach((f,k)=>{f.addEventListener('pointerenter',()=>nudge(k?'88%':'12%'));f.addEventListener('pointerleave',()=>nudge('50%'))});
+pick(0);
+S.forEach(s=>{new Image().src='img/'+s[3]+'.png';new Image().src='img/'+s[4]+'.png'});
+
+/* faq */
+const F=[
+ ['設定画面が出ない／前提パッケージの画面が出る','NDMF と Modular Avatar が入っているか確認してください（<a href="#prep">用意するもの</a>）。'],
+ ['スライダーを動かしても形が変わらない','05 プレビューの「プレビュー表示」がオンか確認し、「プレビュー再計算」を押してください。BreastCustomizer がアバターの中にあるかも確認してください。'],
+ ['「胸ボーンが見つかりませんでした」と出る','Armature の中から胸のボーンを探し、左右の欄に手で入れてください（<a href="#setup">初回セットアップのステップ 3</a>）。'],
+ ['「〇〇には胸ボーンのウェイトが乗っていません」と出る','体の欄に別のメッシュが入っています。下に出る「〇〇を体に設定」ボタンを押してください。'],
+ ['胸の下で服が突き抜ける','スカートなど胸の下まで届く服が「服」の一覧に入っているか確認してください。'],
+ ['服が肌に埋まって見える','手を離して数秒待つと更新されます。それでも埋まる場合は「服との隙間」を少し上げてください。'],
+ ['形がガタガタになる／黄色い警告が出る','動かしすぎです。スライダーを戻すか、02 範囲の「影響範囲のぼかし」を大きくしてください。'],
+ ['胸の付け根に段差ができる','02 範囲の「影響範囲」や「影響範囲のぼかし」を大きくしてください。']];
+const FE=[
+ ['The settings don’t appear / the dependency window appears','Check that NDMF and Modular Avatar are installed (<a href="#prep">What you need</a>).'],
+ ['Moving a slider doesn’t change the shape','Check that <b>Show preview</b> in 05 Preview is on, then press <b>Recompute preview</b>. Also check that BreastCustomizer is inside the avatar.'],
+ ['“No breast bones were found.” appears','Find the breast bones inside the Armature and set them in the left and right fields by hand (<a href="#setup">step 3 of setup</a>).'],
+ ['“… has no weights on the breast bones.” appears','Another mesh is in the Body field. Press the <b>Use “…” as Body</b> button shown below the message.'],
+ ['Clothes clip through below the chest','Check that skirts and other clothes reaching below the chest are in the Clothes list.'],
+ ['Clothes look sunk into the skin','Release the slider and wait a few seconds for the view to update. If they still sink in, raise <b>Cloth clearance</b> a little.'],
+ ['The shape looks jagged / a yellow warning appears','You’ve moved it too far. Bring the slider back, or raise <b>Influence falloff</b> in 02 Range.'],
+ ['There’s a step at the base of the breast','Raise <b>Influence range</b> or <b>Influence falloff</b> in 02 Range.']];
+const renderFaq=()=>{$('#faqList').innerHTML=(EN()?FE:F).map(f=>`<details><summary>${f[0]}<svg class="i"><use href="#i-chev"/></svg></summary><div class="a">${f[1]}</div></details>`).join('')};
+renderFaq();
+
+/* lightbox */
+const lb=$('#lb');
+document.addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b||b.closest('.st:not(.on)'))return;const im=b.querySelector('img');$('#lbi').src=im.src;$('#lbi').alt=im.alt;const fc=b.closest('figure,.st')?.querySelector('figcaption');$('#lbc').textContent=fc?fc.textContent:im.alt;if(lb.showModal)lb.showModal()});
+$('#lbx').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+
+/* nav highlight */
+const links=[...document.querySelectorAll('#nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const fullJa=['用意するもの','導入（インポート）','アバターに取り付ける','初回セットアップ','設定画面の見かた','形を変える','動かす範囲を調整する','服の追従を調整する','プレビューの設定','アップロードと元に戻す方法','困ったとき（よくある質問）'];
+const fullEn=['What you need','Import','Add it to your avatar','First-time setup','Reading the settings screen','Change the shape','Adjust the deformed area','Adjust how clothes follow','Preview settings','Uploading and undoing','Troubleshooting (FAQ)'];
+const navJa=links.map(a=>a.textContent),navEn=['Prep','Import','Attach','Setup','Settings','Shape','Range','Clothes','Preview','Upload','Help'];
+const full=i=>(EN()?fullEn:fullJa)[i];
+let secOn=-1;
+const top=document.querySelector('.top'),nav=$('#nav'),tb=$('#tocbtn'),toc=$('#toc');
+toc.innerHTML=links.map((a,i)=>`<a href="${a.getAttribute('href')}">${full(i)}</a>`).join('');
+const tl=[...toc.children];
+const fit=()=>{top.classList.remove('compact');if(nav.scrollWidth>nav.clientWidth+1)top.classList.add('compact')};
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+const setToc=o=>{toc.hidden=!o;tb.setAttribute('aria-expanded',o)};
+tb.addEventListener('click',e=>{e.stopPropagation();setToc(toc.hidden)});
+tl.forEach(a=>a.addEventListener('click',()=>setToc(false)));
+document.addEventListener('click',e=>{if(!toc.hidden&&!toc.contains(e.target))setToc(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){setToc(false);tb.focus()}});
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const i=secs.indexOf(en.target);links.forEach((a,j)=>a.classList.toggle('on',j===i));tl.forEach((a,j)=>a.classList.toggle('on',j===i));secOn=i;$('#tocCur').textContent=i>=0?full(i):(EN()?'Contents':'目次');const nv=$('#nav'),a=links[i];if(a.offsetLeft<nv.scrollLeft||a.offsetLeft+a.offsetWidth>nv.scrollLeft+nv.clientWidth)nv.scrollTo({left:a.offsetLeft-16})}})},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+
+/* page background: one mesh across the hero and the side bands, faint grid + crosses on the centre card */
+{
+const cv=document.getElementById('bgv'),ctx=cv.getContext('2d');
+const crosses=(x0,y0,s,W,H,base,col,cx,cy,rad,hot)=>{for(let x=x0;x<W+s;x+=s)for(let y=y0;y<H+s;y+=s){const d=Math.hypot(x-cx,y-cy),n=d<rad?(1-d/rad)**2:0,L=4+n*5;ctx.strokeStyle=n>.02?`rgba(${hot},${.35+n*.5})`:`rgba(${col},${base})`;ctx.lineWidth=1.6+n*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke()}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,HOVER=matchMedia('(hover: hover)').matches;
+const k=RM?1:0;
+let W=0,H=0,raf=0,inside=false,t=0,running=false;
+const m={x:0,y:0,tx:0,ty:0},c={x:-999,y:-999,tx:-999,ty:-999};
+const secs=[...document.querySelectorAll('main .band')];
+let ink='0,0,0',tint=[201,42,98],tints=[];
+const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+const rgb=s=>(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
+const colorOf=(el,v)=>{probe.style.color=v;el.appendChild(probe);const r=rgb(getComputedStyle(probe).color);probe.remove();return r};
+const readColors=()=>{ink=colorOf(document.body,'var(--ink)').join(',');tints=secs.map(sec=>colorOf(sec,'var(--k,var(--pink))'));wake()};
+new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const resize=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);wake()};
+/* same width as the centre card in CSS (--card) */
+const bandW=()=>W>1380?(W-(1320-W*.08+56))/2:0;
+addEventListener('scroll',wake,{passive:true});
+addEventListener('resize',resize);
+if(HOVER){addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;c.tx=e.clientX;c.ty=e.clientY;inside=true;m.tx=e.clientX/W*2-1;m.ty=e.clientY/H*2-1;wake()},{passive:true});
+document.addEventListener('pointerleave',()=>{inside=false;m.tx=0;m.ty=0;wake()})}
+const curTint=()=>{const mid=H*.5;for(let i=0;i<secs.length;i++){const r=secs[i].getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)return tints[i]||tint}return tint};
+const draw=(hr)=>{ctx.clearRect(0,0,W,H);
+  const top=hr.top,bot=hr.bottom,band=bandW(),[r,g,b]=curTint(),cy=Math.max(0,bot);
+  /* far: grid on the centre card, 0.92x scroll so it only drifts a little */
+  if(bot<H){
+    ctx.save();ctx.beginPath();ctx.rect(band,cy,W-band*2,H-cy);ctx.clip();
+    const s=72,ox=-m.x*3,oy=-(scrollY*.92)-m.y*2,x0=((ox%s)+s)%s-s,y0=((oy%s)+s)%s-s;
+    ctx.strokeStyle=`rgba(${ink},.045)`;ctx.lineWidth=1;ctx.beginPath();
+    for(let x=x0;x<W+s;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+    for(let y=y0;y<H+s;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+    ctx.stroke();
+    crosses(x0,y0,s,W,H,.13,ink,inside&&c.y>bot?c.x:-999,c.y,160,`${r},${g},${b}`);
+    const g0=Math.max(band,(W-1320)/2),g1=W-g0;
+    ctx.globalCompositeOperation='destination-out';
+    const fade=ctx.createLinearGradient(g0,0,g1,0);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.08,'rgba(0,0,0,.55)');fade.addColorStop(.92,'rgba(0,0,0,.55)');fade.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=fade;ctx.fillRect(g0,cy,g1-g0,H-cy);
+    ctx.globalCompositeOperation='source-over';ctx.restore()}
+  /* near: one lattice, fixed to the page (scrolls 1:1), shown over the hero and in the side bands */
+  ctx.save();ctx.beginPath();let any=false;
+  if(bot>0){ctx.rect(0,top,W,bot-top);any=true}
+  if(band&&bot<H){ctx.rect(0,cy,band,H-cy);ctx.rect(W-band,cy,band,H-cy);any=true}
+  if(!any){ctx.restore();return}
+  ctx.clip();
+  const sx=70,sy=60,ox=-m.x*16,oy=top-m.y*10,rad=Math.min(220,Math.max(140,W*.15));
+  const inHero=c.y<bot,hot=inHero?null:[Math.min(255,r+70),Math.min(255,g+70),Math.min(255,b+70)];
+  const j0=Math.floor(-oy/sy)-1,rows=Math.ceil(H/sy)+3,cols=Math.ceil(W/sx)+3,P=[];
+  for(let jj=0;jj<rows;jj++){const j=j0+jj;P[jj]=[];for(let i=0;i<cols;i++){let x=(i-1)*sx+(j&1?sx/2:0)+ox%sx,y=j*sy+oy;const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d<rad&&d>.1){const f=(1-d/rad)**2*24;x+=dx/d*f;y+=dy/d*f}P[jj][i]=[x,y,d]}}
+  ctx.lineWidth=1;
+  for(let jj=0;jj<rows;jj++)for(let i=0;i<cols;i++){const a=P[jj][i],n=Math.max(0,1-a[2]/(rad*1.6));
+    ctx.strokeStyle=hot&&n>0?`rgba(${hot},${.11+n*.3})`:`rgba(255,${200-n*90|0},${225-n*60|0},${.11+n*.25})`;ctx.beginPath();
+    if(i+1<cols){ctx.moveTo(a[0],a[1]);ctx.lineTo(P[jj][i+1][0],P[jj][i+1][1])}
+    if(jj+1<rows){const bb=P[jj+1][i];ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);const q=(j0+jj)&1?i+1:i-1;if(q>=0&&q<cols){const e=P[jj+1][q];ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1])}}
+    ctx.stroke()}
+  ctx.restore()};
+const tick=()=>{t++;const hr=hb.getBoundingClientRect(),heroOn=hr.bottom>0&&!RM;
+  if(!HOVER){m.tx=(50-bgP)/50;m.ty=0}
+  if(!inside||!HOVER){if(heroOn){c.tx=W*(.62+Math.sin(t*.006)*.16);c.ty=hr.top+hr.height*(.5+Math.sin(t*.0093)*.22)}else{c.tx=c.x;c.ty=-999}}
+  const e1=k||.075,e2=k||.12;m.x+=(m.tx-m.x)*e1;m.y+=(m.ty-m.y)*e1;c.x+=(c.tx-c.x)*e2;c.y+=(c.ty-c.y)*e2;
+  if(c.ty===-999)c.y=-999;
+  draw(hr);
+  const busy=heroOn||Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)>.002||Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.5;
+  if(busy&&!document.hidden){raf=requestAnimationFrame(tick)}else running=false};
+function wake(){if(!running){running=true;raf=requestAnimationFrame(tick)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+addEventListener('input',wake);
+resize();readColors();
+}
+
+/* language: JA in the HTML, EN here; chosen on the first visit, switched with JA / EN in the header */
+{
+const B='https://booth.pm/en/items/9215409';
+const E={
+ brand:'Breast Customizer',
+ ver:'Updated Nov 26, 2026',
+ h1:'<span class="nb">Breast</span> <span class="nb">Customizer</span><span class="knobline" aria-hidden="true"></span><small>Setup Guide &amp; Tutorial</small>',
+ lead:'A Unity tool that reshapes the breasts of your VRChat avatar with sliders. Move the 8 sliders and the clothes over the chest follow along. Your original data is never overwritten, so removing the tool always brings everything back.',
+ cta:'Start setup',
+ sub:'BOOTH product page',
+ cmpl:'Before and after comparison',
+ a_before:'Original shape',
+ a_after:'Shape with Larger raised a little',
+ tagl:'Original',tagr:'Modified',
+ cap:'Example: Larger raised a little',
+ h_prep:'What you need',
+ th_prep:'<tr><th>Requirement</th><th>Version</th><th>Description</th></tr>',
+ tb_prep:`<tr><td class="k">Unity</td><td class="v">2022.3.x</td><td>The version VRChat specifies</td></tr>
+  <tr><td class="k">VRChat SDK - Avatars</td><td>Installed via VCC / ALCOM</td><td>Used to upload avatars</td></tr>
+  <tr><td class="k">NDMF<br><span class="small">Non-Destructive Modular Framework</span></td><td class="v">1.5.0 or later</td><td>The base for non-destructive tools</td></tr>
+  <tr><td class="k">Modular Avatar</td><td class="v">1.0.0 or later</td><td>Usually installed together with NDMF</td></tr>`,
+ p_prep1:'Add NDMF and Modular Avatar to your project with VCC (VRChat Creator Companion) or ALCOM. If neither is available, add the following repository under “Settings → Packages” in VCC.',
+ p_prep2:'Then, in “Manage Project” for your project, add Modular Avatar with “+” (NDMF is installed with it).',
+ a_deps:'Dependency check window',
+ c_deps:'The dependency check window. When everything is green, you’re ready',
+ n_deps:'<p>If you open Unity without the required packages, this window opens automatically.</p><p>To check later, open <b>Tools → nHaruka → Breast Customizer → 前提パッケージの確認 (Check dependencies)</b> from the menu.</p>',
+ h_import:'Import',
+ ol_import:`<li>Download the file from the <a href="${B}">BOOTH product page</a>.</li>
+  <li>Drag and drop the downloaded <b>.unitypackage</b> into Unity’s Project window (or double-click it).</li>
+  <li>When the “Import Unity Package” window appears, leave everything checked and press <b>Import</b>.</li>
+  <li>You’re done when the <b>Assets → nHaruka → BreastCustomizer</b> folder appears in the Project window.</li>`,
+ a_import:'The BreastCustomizer folder after import',
+ c_import:'The folder after import. “BreastCustomizer” with the blue box icon is the prefab you put on your avatar',
+ h_attach:'Add it to your avatar',
+ ol_attach:`<li>Place your avatar in the scene and make sure it appears in the Hierarchy (the list on the left).</li>
+  <li>Drag and drop <b>BreastCustomizer</b> (blue box icon) from the Project window <b>onto your avatar’s name</b> in the Hierarchy.</li>
+  <li>It’s right when “BreastCustomizer” sits inside the avatar (one level down).</li>`,
+ w_attach:'<p>Always put it <b>inside the avatar</b>. It does not work outside the avatar (at the top level of the scene).</p><p>Use only one per avatar.</p>',
+ a_hier:'Hierarchy with BreastCustomizer inside the avatar',
+ c_hier:'BreastCustomizer placed inside the avatar',
+ h_setup:'First-time setup (3 steps)',
+ p_setup:'Click BreastCustomizer in the Hierarchy and its settings appear in the Inspector on the right. You are asked for just three things, in order: <b>Body → Clothes → Breast bones</b>. The row glowing blue is the one to do now. Press <b>JA / EN</b> at the top right of the settings to switch the tool to English (the screenshots on this page show the Japanese UI).',
+ s1h:'<em>Step 1</em><b>Set the body mesh</b>',
+ a_s1:'Step 1: the Body field',
+ s1p:'In the <b>Body</b> field, set your avatar’s <b>body (skin) mesh</b>. Drag and drop the object from the Hierarchy (often named “Body” or “Body_Base”) into the field, or press ◎ at the right end of the field and pick it from the list.',
+ s1n:'If you set the wrong mesh, you’ll see “… has no weights on the breast bones.” along with a button for the right mesh. Just press it.',
+ s1x:'Next: set the clothes',
+ s2h:'<em>Step 2</em><b>Set the clothes covering the chest</b>',
+ a_s2:'Step 2: the Clothes list',
+ s2p:'Add the <b>clothing meshes over the chest</b>, such as bras and tops, to the <b>Clothes</b> list. Press <b>+</b> at the bottom right to add a slot, then drag and drop the clothing object into it.',
+ s2u:`<li>Also add <b>high-waisted skirts</b> and anything else that reaches below the bust. Otherwise they may clip through below the chest.</li>
+  <li>Clothes that are hidden by default can be added too.</li>
+  <li>If there are no clothes, press <b>Next without clothes</b>.</li>`,
+ s2x:'Next: set the breast bones',
+ s3h:'<em>Step 3</em><b>Set the breast bones</b>',
+ a_s3:'Step 3: Detect breast bones',
+ s3p:'Press <b>Detect breast bones</b> and the left and right breast bones are filled in automatically. For most avatars, that’s all you need.',
+ s3w:'If you see “No breast bones were found.”, look inside the Armature for the breast bones (their names often contain Breast, Bust or Mune) and drag and drop them into the left and right fields.',
+ s3x:'Next: the settings screen',
+ h_screen:'Reading the settings screen',
+ p_screen:'After the 3 steps, the settings switch to five cards (01–05). Most of the time you’ll use <b>03 Shape</b>.',
+ n_screen:'The ↻ button to the right of a slider resets just that item. <b>Reset shape</b> under 03 Shape resets all 8 at once.',
+ a_insp:'The settings after setup',
+ c_insp:'The settings after setup',
+ h_shape:'Change the shape',
+ p_shape:'Move a slider left or right and the avatar in the Scene view changes right away. <b>The center (0) is the original shape</b>, and “left ⇔ right” in each name shows the change in each direction (only “Smaller ⇔ Larger” uses 100% as the original size). Pick an item to see it moved each way (80% / 120% for size, −0.6 / +0.6 for the rest).',
+ sll:'Shape sliders',
+ h_wipe:'Check it in the shape wipe',
+ p_wipe:'Hover over a slider and a small window (the <b>wipe</b>) appears at the bottom right of the Scene view, showing the breast <b>from the side and the front</b>, with arrows and words that tell you which way it changes. Drag the wipe to move it, and resize it from its top-left corner (double-click to reset).',
+ h_more:'To move it further',
+ p_more:'Press the small graph icon button to the right of a slider’s value to open extra settings for that slider only.',
+ u_more:`<li><b>3× adjustment range</b>: Widens the slider’s range by 3×. Large moves can break the shape (flipped triangles), so go a little at a time.</li>
+  <li><b>Range adjustment</b>: Widens or narrows the area that only this slider deforms.</li>`,
+ w_more:'If the yellow warning “… triangles are flipped. Reduce the sliders.” appears, you’ve moved too far. Bring the slider back a little.',
+ a_wipe:'The shape wipe at the bottom right of the Scene view',
+ c_wipe:'The wipe at the bottom right of the Scene view. To keep it shown, turn on Always show in 05 Preview',
+ h_range:'Adjust the deformed area',
+ a_range:'Show range turned on',
+ c_range:'Show range turned on (the pink lines mark the breast’s direction and base)',
+ p_range:'Check <b>Show range</b> to see in color how far the deformation reaches.',
+ u_range:`<li><b>Influence range</b>: The size of the red area (fully deformed). Aim to <b>cover the whole breast with red</b>.</li>
+  <li><b>Influence falloff</b>: The width outside it where the movement fades smoothly to 0. Raise it if you see a step at the edge.</li>`,
+ n_range:'<p>Set the range before the shape. Changing the range changes how the same slider values act.</p><p>The defaults (Influence range 25, falloff 50) are usually fine.</p>',
+ h_cloth:'Adjust how clothes follow',
+ th_cloth:'<tr><th>Setting</th><th>Default</th><th>Description</th></tr>',
+ tb_cloth:`<tr><td class="k">Chest weight fix</td><td class="v">On</td><td>Makes clothes follow the breast’s jiggle (PhysBone). Usually leave it on</td></tr>
+  <tr><td class="k">Weight fix strength</td><td class="v">1</td><td>How strongly the fix applies. Lower it if the clothes move unnaturally</td></tr>
+  <tr><td class="k">Cloth clearance</td><td class="v">0.002 m</td><td>The gap left between body and clothes. Raise it slightly if clothes sink into the skin</td></tr>
+  <tr><td class="k">Expected swing angle</td><td class="v">15°</td><td>Pushes clothes out so they don’t clip even when the breast swings this far. 0 checks only the rest pose</td></tr>`,
+ n_cloth:'<p>While you drag a slider, a light preview is shown, so clothes may look slightly sunk in. A few seconds after you let go, the full result including push-out is shown.</p><p>Push-out for the expected swing angle is heavy, so it is applied only at upload.</p>',
+ h_preview:'Preview settings',
+ u_preview:`<li><b>Show preview</b>: Turns the deformation in the Scene view on or off.</li>
+  <li><b>Shape wipe</b>: The small window shown while you hover over a slider. You can also choose <b>Always show</b>, <b>Arrows</b> and <b>Text</b>.</li>
+  <li><b>Recompute preview</b>: Press it when the view looks out of date, for example after changing clothes.</li>`,
+ h_upload:'Uploading and undoing',
+ p_upload:'Nothing special is needed. Just <b>Build &amp; Publish</b> from the VRChat SDK Control Panel as usual, and your shape is applied to the uploaded avatar.',
+ u_upload:`<li>To go back to the original shape, just <b>delete BreastCustomizer</b> inside the avatar, or deactivate it (uncheck it).</li>
+  <li>The original meshes in Unity are never changed, so you can redo it as many times as you like.</li>`,
+ n_upload:'To check before uploading, press Unity’s Play button (▶) to see the avatar with the same processing as at upload (an NDMF feature).',
+ h_faq:'Troubleshooting (FAQ)',
+ foot:`Breast Customizer · nHaruka · <a href="${B}">BOOTH</a>`,
+ close:'Close',
+ Chapters:'Chapters'};
+const tEls=[...document.querySelectorAll('[data-t]')],ja=new Map(tEls.map(el=>[el,el.innerHTML]));
+const aEls=[...document.querySelectorAll('[data-alt],[data-aria]')],jaA=new Map(aEls.map(el=>[el,[el.alt,el.getAttribute('aria-label')]]));
+const titleJa=document.title,sw=$('#langSw'),dlg=$('#langDlg');
+const apply=l=>{lang=l;const en=l==='en';
+ document.documentElement.lang=l;document.title=en?'Breast Customizer Setup Guide':titleJa;
+ tEls.forEach(el=>{el.innerHTML=en?(E[el.dataset.t]??E.brand):ja.get(el)});
+ aEls.forEach(el=>{const [a,r]=jaA.get(el);if(el.dataset.alt)el.alt=en?E[el.dataset.alt]:a;if(el.dataset.aria)el.setAttribute('aria-label',en?E[el.dataset.aria]:r)});
+ document.querySelectorAll('a.bl').forEach(a=>a.href=en?B:'https://booth.pm/ja/items/9215409');
+ cb.querySelector('span').textContent=en?'Copy':'コピー';cb.classList.remove('ok');
+ renderCards();renderFaq();tabs.forEach((t,i)=>t.querySelector('.lbl').innerHTML=tabLabel(i));pick(cur);
+ links.forEach((a,i)=>a.textContent=(en?navEn:navJa)[i]);tl.forEach((a,i)=>a.textContent=full(i));
+ $('#tocCur').textContent=secOn>=0?full(secOn):(en?'Contents':'目次');fit();
+ sw.classList.toggle('en',en);sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l))};
+const save=l=>{try{localStorage.setItem('lang',l)}catch(e){}};
+let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.lang!==lang){apply(b.dataset.lang);save(lang)}});
+if(saved==='ja'||saved==='en'){apply(saved);startDemo()}
+else{
+ const guess=/^ja\b/i.test(navigator.language||'')?'ja':'en';apply(guess);
+ const bs=[...dlg.querySelectorAll('button')],pri=bs.find(b=>b.dataset.lang===guess);pri.classList.add('pri');
+ let done=false;
+ const choose=l=>{if(done)return;done=true;apply(l);save(l);dlg.classList.add('out');setTimeout(()=>{dlg.close();dlg.classList.remove('out');startDemo()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:180)};
+ bs.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.lang)));
+ dlg.addEventListener('cancel',e=>{e.preventDefault();choose(guess)});
+ dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();choose(guess)}});
+ if(dlg.showModal){dlg.showModal();pri.focus()}else choose(guess)}
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おっぱいカスタマイザー 導入ガイド</title>
+<meta name="claude:search" content="VRChatアバター向けUnityツール「おっぱいカスタマイザー」の導入ガイドとチュートリアルのWebサイト。用意するもの、インポート、取り付け、3ステップの初回セットアップ、8本のスライダーの効き方、範囲・服・プレビュー設定、アップロード、よくある質問を順に説明する。白地に明朝の見出し。最初の画面は紺から深紅への帯で、カーソルの周りだけふくらむ三角形のメッシュが背景にあり、本文の下にも薄いグリッドと余白のメッシュが奥行きをもって流れる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800&family=M+PLUS+Rounded+1c:wght@800&family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday tutorial for first-time avatar makers: calm, plain words, one strong first screen
+   IDEA   the product's own slider: a knob you drag in the first screen moves the whole hero from navy (before) to wine (after), as in the BOOTH thumbnails
+   PICTURE before/after compare in a navy-to-wine band; the 03 shape sliders with plum silhouette icons further down
+   COLOUR white page (night: ink navy), navy #1b2142 and wine #6e1430 only in the hero, rose #d6336c for action, plum #6a2a4f for shape icons, gold only for direction arrows
+   TYPE   M PLUS Rounded 1c for the product name, Shippori Mincho B1 for headings (from the thumbnails), M PLUS 1 for text
+   LAYOUT laptop: title left, compare right; setup as one open card at a time; phone: compare, title, then chapters */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12141f);--bg2:light-dark(#f6f3f4,#181b29);--panel:light-dark(#ffffff,#1e2232);--line:light-dark(#e6e0e3,#30354a);
+--ink:light-dark(#1d1a22,#f1eef2);--mute:light-dark(#5f5866,#aea8b6);
+--pink:light-dark(#c92a62,#ff6b9b);--pinkbg:light-dark(#fbe9ef,#3a1c2b);--act:#d6336c;
+--plum:#6a2a4f;--chip:light-dark(#f6edf1,#f4eef6);--gold:light-dark(#b07d12,#e2b04e);
+--navy:#1b2142;--wine:#6e1430;
+--c1:light-dark(#2f6fe0,#5b97ff);--c2:light-dark(#0e9e86,#2fd0b2);--c3:var(--pink);--c4:light-dark(#b8740a,#f2ad45);--c5:light-dark(#6c4fe0,#a08aff);
+--warn:light-dark(#9a5a00,#f0c25e);--warnbg:light-dark(#fff5df,#2e281d);
+--stage:#3a3a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "M PLUS 1","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--pink)}
+h1,h2,h3{font-weight:800;line-height:1.25;margin:0;text-wrap:balance}
+h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
+h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:20px}
+p{margin:0 0 .8em}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(40px,6vw,80px)}
+.band>.wrap,footer>.wrap{position:relative;z-index:2}
+#bgv{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.band.alt{background:var(--bg2)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px;max-width:none}
+.brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap;display:flex;gap:8px;align-items:center}
+.brand b{flex:none;width:28px;height:28px;border-radius:7px;background:var(--act);display:grid;place-items:center;color:#fff}
+.brand b svg{width:17px;height:17px}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--mute);font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px;transition:background .15s,color .15s}
+.nav a:hover{background:var(--bg2);color:var(--ink)}
+.nav a.on{color:var(--ink);background:var(--bg2);box-shadow:inset 0 -2px 0 var(--pink)}
+.tocbtn{display:none;margin-left:auto;align-items:center;gap:8px;min-height:40px;max-width:60%;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:border-color .15s}
+.tocbtn:hover,.tocbtn[aria-expanded=true]{border-color:var(--pink)}
+.tocbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tocbtn svg{width:18px;height:18px;transition:transform .2s}
+.tocbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.top.compact .nav{display:none}
+.top.compact .tocbtn{display:inline-flex}
+.toc{position:absolute;top:calc(100% + 6px);right:max(4vw,16px);width:min(340px,calc(100vw - 32px));max-height:calc(100svh - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);animation:drop .18s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.toc a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+.toc a:hover{background:var(--bg2)}
+.toc a.on{background:var(--pinkbg);font-weight:700}
+.buy{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;transition:border-color .15s}
+.buy:hover{border-color:var(--pink)}
+/* hero */
+.heroband{--p:50;background:linear-gradient(105deg,var(--navy) 0%,var(--navy) 30%,var(--wine) 70%,#8a1c3f 100%);background-size:260% 100%;background-position:calc((100 - var(--p))*1%) 50%;color:#fff;position:relative;overflow:hidden;isolation:isolate}
+#cv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.heroband .hero{position:relative;z-index:1}
+.heroband{z-index:3}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.draft{display:inline-block;font-size:13px;color:#efe6ec;background:rgba(255,255,255,.08);padding:2px 10px;border-radius:6px;margin-bottom:14px}
+.hero h1{font-family:"M PLUS Rounded 1c","M PLUS 1",sans-serif;font-size:clamp(38px,5.4vw,60px);line-height:1.12;color:#fff}
+.knobline{display:block;position:relative;height:12px;margin:14px 0 4px;max-width:340px}
+.knobline::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(255,255,255,.35)}
+.knobline::after{content:"";position:absolute;left:calc((100 - var(--p))*1% - 6px);top:0;width:12px;height:12px;border-radius:50%;background:#fff}
+.nb{display:inline-block}
+.hero h1 small{display:block;font-family:"Shippori Mincho B1",serif;font-size:.4em;font-weight:700;color:#f1dfe8;letter-spacing:.04em}
+.lead{margin:18px 0 26px;color:#efe6ec;max-width:34em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.sub{color:#fff;font-weight:700;font-size:15px;text-underline-offset:4px}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:12px;background:var(--act);color:#fff;font-weight:700;font-size:17px;text-decoration:none;transition:transform .12s cubic-bezier(.34,1.56,.64,1),filter .15s}
+.cta:hover{filter:brightness(1.08)}
+.cta:active{transform:scale(.96)}
+.cta svg{transition:transform .2s}
+.cta:hover svg{transform:translateY(3px)}
+/* compare */
+.cmp{position:relative;border-radius:16px;overflow:hidden;background:var(--stage);aspect-ratio:500/430;user-select:none;touch-action:pan-y;cursor:ew-resize;--p:50%}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .after{clip-path:inset(0 0 0 var(--p))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff}
+.cmp .knob{position:absolute;top:50%;left:var(--p);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;color:var(--act);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.35);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.cmp:active .knob,.cmp:focus-visible .knob{transform:scale(1.12)}
+.cmp:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.tag{position:absolute;top:12px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px;background:rgba(20,20,24,.72);color:#fff}
+.tag.l{left:12px}.tag.r{right:12px;background:var(--act)}
+.cap{font-size:14px;color:#e6d9e1;margin-top:10px;display:flex;gap:8px;align-items:center}
+/* sections */
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap;position:relative;padding-bottom:16px}
+.sh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.cols.wide{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps>li{counter-increment:s;position:relative;padding-left:44px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--bg2);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.band.alt ol.steps>li::before{background:var(--panel)}
+ul.dots{margin:0 0 1em;padding-left:1.3em}
+ul.dots li{margin-bottom:.4em}
+ul.dots li::marker{color:var(--k,var(--pink))}
+.note,.warn{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px 16px;margin:18px 0;font-size:15px;line-height:1.65}
+.note{padding:0;color:var(--mute);font-size:14px}
+.note svg{color:var(--mute);width:18px;height:18px;margin-top:3px}
+.warn{background:var(--warnbg);color:var(--ink)}
+.warn svg{color:var(--warn)}
+.warn{border:1px solid rgba(240,194,94,.25)}
+.note p:last-child,.warn p:last-child{margin:0}
+figure{margin:0}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--stage);cursor:zoom-in;padding:0;display:block;width:100%;transition:transform .15s,border-color .15s}
+.shot:hover{border-color:var(--pink)}
+.shot:active{transform:scale(.99)}
+.shot:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.5}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+.copy{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px;margin:14px 0}
+.copy code{flex:1}
+.copy button,.btn{min-height:40px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:8px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s,color .15s}
+.copy button:active,.btn:active{transform:scale(.94)}
+.copy button.ok{background:var(--c2);border-color:var(--c2);color:#fff}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:700;background:var(--bg2)}
+td.k{font-weight:700;white-space:nowrap}
+td.v{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* setup cards: one open at a time */
+.setup{display:flex;gap:14px;align-items:flex-start}
+.st{flex:1 1 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s}
+.st.on{flex-grow:5;cursor:default;border-color:var(--c1);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 22px;align-items:start}
+.st.on .sth{grid-column:1/-1}
+.st:not(.on):hover{border-color:var(--c1)}
+.sth{display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer}
+.sth:focus{outline:none}
+.sth:focus-visible{outline:2px solid var(--c1);outline-offset:4px;border-radius:6px}
+.sth em{font-style:normal;color:var(--c1);font-size:14px;font-weight:700}
+.sth b{font-family:"Shippori Mincho B1",serif;font-size:19px;line-height:1.35}
+.st:not(.on) .sth b{font-size:16px}
+.st:not(.on) .shot{opacity:.5;filter:grayscale(.6);pointer-events:none;transition:opacity .2s}
+.st:not(.on):hover .shot{opacity:.8}
+.stb{display:none;flex-direction:column;gap:12px;animation:fadein .35s .12s both}
+.st.on .stb{display:flex}
+.st.flash{animation:flash .7s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c1) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.st{scroll-margin-top:80px}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+.st p,.st li{font-size:15px}
+.st .warn,.st .note{margin:0;font-size:14px}
+.next{align-self:flex-start;margin-top:4px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .12s cubic-bezier(.34,1.56,.64,1),border-color .15s}
+.next:hover{border-color:var(--c1)}
+.next:active{transform:scale(.96)}
+.next svg{transform:rotate(-90deg);width:18px;height:18px}
+/* inspector map */
+.cards{display:grid;gap:10px}
+.cards a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--k);border-radius:12px;padding:12px 16px;transition:transform .15s cubic-bezier(.34,1.56,.64,1),border-color .15s}
+.cards a:hover{transform:translateX(4px);border-color:var(--k)}
+.cards .ci{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k)}
+.cards b{display:block}
+.cards span{font-size:14px;color:var(--mute);line-height:1.5}
+.inspector{position:sticky;top:84px;max-width:340px;margin-inline:auto}
+/* shape picker */
+.picker{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,36px);align-items:start}
+.sl{display:grid;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.sl button{display:grid;grid-template-columns:34px minmax(0,1fr) 84px;gap:12px;align-items:center;text-align:left;min-height:48px;border:0;border-radius:9px;padding:6px 12px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background .15s}
+.sl button:hover{background:var(--bg2)}
+.sl button[aria-selected=true]{background:var(--pinkbg);font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,92,147,.35)}
+.sl button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+.si{width:34px;height:34px;border-radius:8px;background:var(--chip);display:grid;place-items:center}
+.si svg{width:28px;height:28px;fill:var(--plum)}
+.ar{color:var(--gold);font-weight:700;margin:0 .2em}
+.trk{position:relative;height:4px;border-radius:2px;background:var(--line)}
+.trk i{position:absolute;top:50%;left:var(--x,50%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--mute);transition:left .35s cubic-bezier(.34,1.56,.64,1),background .15s}
+[aria-selected=true] .trk i{background:var(--pink)}
+.view{position:sticky;top:84px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pair figure{position:relative}
+.pair .shot{cursor:zoom-in}
+.pair .v{position:absolute;left:8px;top:8px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;background:rgba(20,20,24,.75);color:#fff;font-variant-numeric:tabular-nums}
+.pair figure:last-child .v{background:var(--act)}
+.pair figcaption{font-weight:700;color:var(--ink)}
+.desc{margin-top:14px;font-size:15px;color:var(--mute);min-height:3.2em}
+.desc b{color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+/* faq */
+.faq{display:grid;gap:10px;max-width:820px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:border-color .15s}
+details[open]{border-color:var(--pink)}
+details .a a,.note a{color:var(--pink)}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;font-weight:700;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary svg{margin-left:auto;transition:transform .2s;color:var(--mute)}
+details[open] summary svg{transform:rotate(180deg)}
+details .a{padding:0 16px 16px;color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);padding-block:28px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+/* lightbox */
+dialog{border:0;padding:0;background:none;max-width:min(96vw,1100px);max-height:92vh}
+dialog::backdrop{background:rgba(10,10,14,.82)}
+dialog img{max-height:84vh;width:auto;margin:auto;border-radius:10px}
+dialog p{color:#ddd;text-align:center;font-size:14px;margin:10px 0 0}
+dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center}
+@media(max-width:900px){.hero,.cols,.cols.wide,.picker{grid-template-columns:minmax(0,1fr)}.setup{flex-direction:column;align-items:stretch}.st,.st.on{flex:none}.st.on{display:flex}.st:not(.on) .shot{display:none}.view,.inspector{position:static}.hero .cmpbox{order:-1}}
+@media(max-width:600px){.brand span{display:none}table{font-size:14px}th,td{padding:9px 10px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:700}td.k{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-slide" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.6-2 2.6-4 2.6S8.5 4.6 8 3z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="m8 5-4 4 4 4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+<symbol id="i-lr" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+<symbol id="i-range" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" /><path d="M12 3.5v2M12 18.5v2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+<symbol id="s0" viewBox="0 0 28 28"><circle cx="9" cy="15" r="7.5"/><circle cx="19" cy="15" r="7.5"/></symbol>
+<symbol id="s1" viewBox="0 0 28 28"><path d="M8 7c9-1 15 5 14 11-1 5-7 6-14 6z"/><path d="M4 12V4M1.5 6.5 4 4l2.5 2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s2" viewBox="0 0 28 28"><path d="M3 6c10 0 17 4 17 10s-7 8-17 8z"/><path d="M21 21h6M24.5 18.5 27 21l-2.5 2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s3" viewBox="0 0 28 28"><path d="M14 9c-3-5-12-4-12 3 0 6 7 9 12 11 5-2 12-5 12-11 0-7-9-8-12-3z"/><path d="M3 26h22" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s4" viewBox="0 0 28 28"><path d="M10 4c7 3 14 8 14 11s-7 8-14 10z"/><path d="M2 15h6M4.5 12.5 2 15l2.5 2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s5" viewBox="0 0 28 28"><path d="M10 3c5 4 13 10 13 16 0 4-5 6-13 6z"/><path d="M4 5v18M1.5 20.5 4 23l2.5-2.5" fill="none" stroke="#6a2a4f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s6" viewBox="0 0 28 28"><circle cx="7" cy="15" r="6"/><circle cx="21" cy="15" r="6"/><path d="M11.5 15h5M14 13.5" fill="none" stroke="#f4eef6" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="s7" viewBox="0 0 28 28"><circle cx="12" cy="16" r="6"/><circle cx="21" cy="16" r="6"/><path d="M3 4v20M.8 6.5 3 4l2.2 2.5M.8 21.5 3 24l2.2-2.5" fill="none" stroke="#6a2a4f" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><b><svg class="i"><use href="#i-slide"/></svg></b><span>おっぱいカスタマイザー</span></a>
+  <nav class="nav" id="nav" aria-label="章">
+    <a href="#prep">用意</a><a href="#import">導入</a><a href="#attach">取り付け</a><a href="#setup">セットアップ</a><a href="#screen">画面</a><a href="#shape">形</a><a href="#range">範囲</a><a href="#cloth">服</a><a href="#preview">プレビュー</a><a href="#upload">アップロード</a><a href="#faq">困ったとき</a>
+  </nav>
+  <button class="tocbtn" id="tocbtn" type="button" aria-expanded="false" aria-controls="toc"><span id="tocCur">目次</span><svg class="i"><use href="#i-chev"/></svg></button>
+  <a class="buy" href="https://booth.pm/ja/items/9215409">BOOTH</a>
+  <div class="toc" id="toc" hidden></div>
+</div></header>
+
+<main id="top">
+<div class="heroband"><canvas id="cv" aria-hidden="true"></canvas><section class="wrap hero">
+  <div>
+    <span class="draft">2026年11月26日版</span>
+    <h1><span class="nb">おっぱい</span><span class="nb">カスタマイザー</span><span class="knobline" aria-hidden="true"></span><small>導入ガイド＆チュートリアル</small></h1>
+    <p class="lead">VRChat アバターの胸の形を、Unity 上でスライダーを動かすだけで変えられるツールです。8 本のスライダーで形を変えると、胸に重なる服も一緒についてきます。元のデータは書き換えないので、外せばいつでも元どおりです。</p>
+    <div class="ctas"><a class="cta" href="#prep">導入をはじめる<svg class="i"><use href="#i-down"/></svg></a><a class="sub" href="https://booth.pm/ja/items/9215409">BOOTH の商品ページ</a></div>
+  </div>
+  <div class="cmpbox">
+    <div class="cmp" id="cmp" tabindex="0" role="slider" aria-label="変更前と変更後の比較" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <img src="img/hero-before.png" alt="元の形" width="500" height="430">
+      <img class="after" src="img/hero-after.png" alt="「大きく」を少し上げた形" width="500" height="430">
+      <span class="tag l">元の形</span><span class="tag r">変更後</span>
+      <span class="bar"></span><span class="knob"><svg class="i"><use href="#i-lr"/></svg></span>
+    </div>
+    <p class="cap">「大きく」を少し上げた例</p>
+  </div>
+</section></div>
+
+
+<section class="band" id="prep"><div class="wrap">
+  <div class="sh"><h2>用意するもの</h2></div>
+  <div class="cols wide">
+    <div>
+      <div class="tbl"><table class="stack">
+        <thead><tr><th>必要なもの</th><th>バージョン</th><th>説明</th></tr></thead>
+        <tbody>
+          <tr><td class="k">Unity</td><td class="v">2022.3 系</td><td>VRChat 指定のバージョン</td></tr>
+          <tr><td class="k">VRChat SDK - Avatars</td><td>VCC / ALCOM で導入</td><td>アバターのアップロードに使うもの</td></tr>
+          <tr><td class="k">NDMF<br><span class="small">Non-Destructive Modular Framework</span></td><td class="v">1.5.0 以上</td><td>非破壊ツールの土台</td></tr>
+          <tr><td class="k">Modular Avatar</td><td class="v">1.0.0 以上</td><td>NDMF と一緒に入れるのが一般的</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:18px">NDMF と Modular Avatar は、VCC（VRChat Creator Companion）または ALCOM でプロジェクトに追加します。どちらも入っていない場合は、VCC の「Settings → Packages」で次のリポジトリを追加します。</p>
+      <div class="copy"><code class="mono" id="vpm">https://vpm.nadena.dev/vpm.json</code><button type="button" id="copyBtn"><svg class="i"><use href="#i-copy"/></svg><span>コピー</span></button></div>
+      <p>そのあと、プロジェクトの「Manage Project」で Modular Avatar を「＋」で追加してください（NDMF も自動で入ります）。</p>
+    </div>
+    <div>
+      <figure><button class="shot" type="button"><img src="img/deps-check.png" alt="前提パッケージの確認画面" width="480" height="280" loading="lazy"></button><figcaption>前提パッケージの確認画面。すべて緑なら準備 OK です</figcaption></figure>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><div><p>前提パッケージが足りないまま Unity を開くと、この確認ウィンドウが自動で表示されます。</p><p>あとから確認したいときは、メニューの <b>Tools → nHaruka → Breast Customizer → 前提パッケージの確認</b> から開けます。</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="import"><div class="wrap">
+  <div class="sh"><h2>導入（インポート）</h2></div>
+  <div class="cols">
+    <div>
+      <ol class="steps">
+        <li><a href="https://booth.pm/ja/items/9215409">BOOTH の商品ページ</a>からファイルをダウンロードします。</li>
+        <li>ダウンロードした <b>.unitypackage</b> を、Unity のプロジェクトウィンドウにドラッグ＆ドロップします（またはダブルクリック）。</li>
+        <li>「Import Unity Package」の画面が出たら、すべてにチェックが入った状態で <b>Import</b> を押します。</li>
+        <li>プロジェクトウィンドウに <b>Assets → nHaruka → BreastCustomizer</b> フォルダができていれば完了です。</li>
+      </ol>
+    </div>
+    <figure><button class="shot" type="button"><img src="img/import-folder.png" alt="インポート後の BreastCustomizer フォルダ" width="1000" height="563" loading="lazy"></button><figcaption>インポート後のフォルダ。青い箱のアイコンの「BreastCustomizer」がアバターに置くプレハブです</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="attach"><div class="wrap">
+  <div class="sh"><h2>アバターに取り付ける</h2></div>
+  <div class="cols wide">
+    <div>
+      <ol class="steps">
+        <li>シーンにアバターを置き、ヒエラルキー（左側の一覧）にアバターが表示されていることを確認します。</li>
+        <li>プロジェクトウィンドウの <b>BreastCustomizer</b>（青い箱のアイコン）を、ヒエラルキーの<b>アバターの名前の上</b>にドラッグ＆ドロップします。</li>
+        <li>アバターの中（一段下）に「BreastCustomizer」が入れば OK です。</li>
+      </ol>
+      <div class="warn"><svg class="i"><use href="#i-warn"/></svg><div><p>必ず<b>アバターの中</b>に入れてください。アバターの外（シーンの一番上）に置くと動きません。</p><p>1 体のアバターに入れるのは 1 つだけにしてください。</p></div></div>
+    </div>
+    <figure style="max-width:340px"><button class="shot" type="button"><img src="img/hierarchy.png" alt="アバターの中に BreastCustomizer が入ったヒエラルキー" width="380" height="410" loading="lazy"></button><figcaption>アバターの中に BreastCustomizer が入った状態</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt" id="setup" style="--k:var(--c1)"><div class="wrap">
+  <div class="sh"><h2>初回セットアップ（3 ステップで完了）</h2></div>
+  <p style="max-width:62ch">ヒエラルキーで BreastCustomizer をクリックすると、右側のインスペクターに設定画面が出ます。<b>身体 → 服 → 胸ボーン</b>の順に 3 つだけ聞かれます。青く光っている行が今やる項目です。画面右上の <b>JA / EN</b> で日本語・英語を切り替えられます。</p>
+  <div class="setup" id="setupCards" style="margin-top:22px">
+    <div class="st on" data-i="0">
+      <button class="sth" type="button" aria-expanded="true"><em>ステップ 1</em><b>身体のメッシュを指定</b></button>
+      <button class="shot" type="button"><img src="img/setup-1-body.png" alt="ステップ1：体の欄" width="480" height="275" loading="lazy"></button>
+      <div class="stb">
+        <p>「体」の欄に、アバターの<b>身体（素肌）のメッシュ</b>を指定します。ヒエラルキーから該当するオブジェクト（多くは「Body」「Body_Base」など）を欄にドラッグ＆ドロップするか、欄の右端の ◎ を押して一覧から選びます。</p>
+        <div class="note"><svg class="i"><use href="#i-info"/></svg><p>間違ったメッシュを入れると「〇〇には胸ボーンのウェイトが乗っていません」と表示され、正しい候補のボタンが出ます。押すだけで直せます。</p></div>
+        <button class="next" type="button" data-go="1">次へ：服を指定<svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="st" data-i="1">
+      <button class="sth" type="button" aria-expanded="false"><em>ステップ 2</em><b>胸に被っている服を指定</b></button>
+      <button class="shot" type="button"><img src="img/setup-2-cloth.png" alt="ステップ2：服の一覧" width="480" height="375" loading="lazy"></button>
+      <div class="stb">
+        <p>ブラやトップスなど、<b>胸に重なっている服のメッシュ</b>を「服」の一覧に入れます。右下の <b>＋</b> で欄を増やし、服のオブジェクトをドラッグ＆ドロップします。</p>
+        <ul class="dots">
+          <li>胸の下まで届く<b>ハイウエストのスカート</b>なども入れてください。入れないと胸の下で突き抜けることがあります。</li>
+          <li>初期状態では非表示の服も入れて大丈夫です。</li>
+          <li>服がないときは「<b>服なしで次へ</b>」を押します。</li>
+        </ul>
+        <button class="next" type="button" data-go="2">次へ：胸ボーンを指定<svg class="i"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="st" data-i="2">
+      <button class="sth" type="button" aria-expanded="false"><em>ステップ 3</em><b>胸のボーンを指定</b></button>
+      <button class="shot" type="button"><img src="img/setup-3-bones.png" alt="ステップ3：胸ボーンの自動検出" width="480" height="355" loading="lazy"></button>
+      <div class="stb">
+        <p>「<b>胸ボーンの自動検出</b>」ボタンを押すと、左右の胸のボーンが自動で入ります。ほとんどのアバターはこれだけで OK です。</p>
+        <div class="warn"><svg class="i"><use href="#i-warn"/></svg><p>「胸ボーンが見つかりませんでした」と出たら、Armature の中から胸のボーン（名前に Breast・Bust・Mune などが入っていることが多い）を探して、左右それぞれの欄にドラッグ＆ドロップしてください。</p></div>
+        <a class="next" href="#screen">次へ：設定画面の見かた<svg class="i"><use href="#i-chev"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="screen"><div class="wrap">
+  <div class="sh"><h2>設定画面の見かた</h2></div>
+  <div class="cols">
+    <div>
+      <p>3 ステップが終わると、設定画面が 5 つのカード（01〜05）に切り替わります。普段さわるのは主に <b>03 形</b> です。</p>
+      <div class="cards" id="cards"></div>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><p>スライダー右の ↻ ボタンで、その項目だけ初期値に戻せます。03 形の下の「<b>形のリセット</b>」で 8 本まとめて戻せます。</p></div>
+    </div>
+    <figure class="inspector"><button class="shot" type="button"><img src="img/inspector.png" alt="セットアップ後の設定画面" width="480" height="980" loading="lazy"></button><figcaption>セットアップ後の設定画面</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt" id="shape" style="--k:var(--c3)"><div class="wrap">
+  <div class="sh"><h2>形を変える</h2></div>
+  <p style="max-width:66ch">スライダーを左右に動かすと、シーンビューのアバターがすぐに変わります。<b>真ん中（0）が元の形</b>で、項目名の「左 ⇔ 右」がそれぞれの向きの変化です（「小さく ⇔ 大きく」だけは 100% が元の大きさ）。項目を選ぶと、こまねで左右に動かした例が見られます（大きさは 80% / 120%、それ以外は −0.6 / +0.6）。</p>
+  <div class="picker" style="margin-top:22px">
+    <div class="sl" id="sl" role="tablist" aria-label="形のスライダー" aria-orientation="vertical"></div>
+    <div class="view" id="view" role="tabpanel">
+      <div class="pair">
+        <figure><span class="v" id="lv"></span><button class="shot" type="button"><img id="li" alt="" width="500" height="390"></button><figcaption id="lc"></figcaption></figure>
+        <figure><span class="v" id="rv"></span><button class="shot" type="button"><img id="ri" alt="" width="500" height="390"></button><figcaption id="rc"></figcaption></figure>
+      </div>
+      <p class="desc" id="desc"></p>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:56px">
+    <div>
+      <h3>変形ワイプ（小窓）で確認する</h3>
+      <p style="margin-top:10px">スライダーにマウスを乗せると、シーンビューの右下に胸を<b>真横と正面から見た小窓（ワイプ）</b>が出て、矢印と文字でどちらに変わるかを教えてくれます。小窓はドラッグで動かせ、左上の角で大きさを変えられます（ダブルクリックで元に戻ります）。</p>
+      <h3 style="margin-top:28px">もっと大きく動かしたいとき</h3>
+      <p style="margin-top:10px">各スライダーの数値の右にある小さなグラフのアイコンのボタンを押すと、そのスライダーだけの追加設定が開きます。</p>
+      <ul class="dots">
+        <li><b>調整幅 3 倍</b>：スライダーの動く範囲を 3 倍に広げます。大きく動かすと形が破綻（三角形が裏返る）することがあるので、少しずつ試してください。</li>
+        <li><b>影響範囲の拡縮</b>：そのスライダーの変形がかかる範囲だけを広げたり狭めたりします。</li>
+      </ul>
+      <div class="warn"><svg class="i"><use href="#i-warn"/></svg><p>「〇 枚の三角形が裏返っています」という黄色い警告が出たら、動かしすぎのサインです。スライダーを少し戻してください。</p></div>
+    </div>
+    <figure><button class="shot" type="button"><img src="img/wipe.png" alt="シーンビュー右下の変形ワイプ" width="900" height="625" loading="lazy"></button><figcaption>シーンビュー右下のワイプ。常に出しておきたいときは 05 プレビューの「常に表示」をオン</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="range" style="--k:var(--c2)"><div class="wrap">
+  <div class="sh"><h2>動かす範囲を調整する</h2></div>
+  <div class="cols">
+    <figure><button class="shot" type="button"><img src="img/range-view.png" alt="範囲表示をオンにした状態" width="550" height="430" loading="lazy"></button><figcaption>範囲表示をオンにした状態（ピンクの線は胸の向きと付け根の目安）</figcaption></figure>
+    <div>
+      <p>「範囲表示」にチェックを入れると、どこまでが変形するかが色で表示されます。</p>
+      <ul class="dots">
+        <li><b>影響範囲</b>：赤い部分（しっかり動く部分）の広さ。<b>赤い部分で胸全体が覆われる</b>ように合わせるのが目安です。</li>
+        <li><b>影響範囲のぼかし</b>：その外側で、動きをなめらかに 0 にしていく幅。境目に段差が出るときは大きくします。</li>
+      </ul>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><div><p>範囲は形より先に合わせておくのがおすすめです。範囲を変えると、同じスライダーの値でも効き方が変わります。</p><p>通常は初期値（影響範囲 25・ぼかし 50）のままで問題ありません。</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="cloth" style="--k:var(--c4)"><div class="wrap">
+  <div class="sh"><h2>服の追従を調整する</h2></div>
+  <div class="cols wide">
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>項目</th><th>初期値</th><th>説明</th></tr></thead>
+      <tbody>
+        <tr><td class="k">胸まわりのウェイト補正</td><td class="v">オン</td><td>服が胸の揺れ（PhysBone）についてくるようにします。基本はオンのまま</td></tr>
+        <tr><td class="k">ウェイト補正の強さ</td><td class="v">1</td><td>補正のかかり具合。服の揺れ方が不自然なときに下げます</td></tr>
+        <tr><td class="k">服との隙間</td><td class="v">0.002 m</td><td>体と服の間に残す距離。服が肌に埋まるときに少し上げます</td></tr>
+        <tr><td class="k">揺れの想定角度</td><td class="v">15°</td><td>胸が揺れてこの角度まで動いても服が突き抜けないように押し出します。0 にすると静止姿勢だけを見ます</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note" style="margin:0"><svg class="i"><use href="#i-info"/></svg><div><p>スライダーを動かしている間は軽い簡易表示なので、服が少し埋まって見えることがあります。手を離して数秒すると、押し出しまで含めた正しい表示に更新されます。</p><p>「揺れの想定角度」による押し出しは処理が重いため、アップロード時だけ反映されます。</p></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="preview" style="--k:var(--c5)"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="sh"><h2>プレビューの設定</h2></div>
+      <ul class="dots">
+        <li><b>プレビュー表示</b>：シーンビューでの変形表示のオン／オフ。</li>
+        <li><b>変形ワイプ</b>：スライダーにマウスを乗せたときの小窓。「常に表示」「矢印」「文字」も選べます。</li>
+        <li><b>プレビュー再計算</b>：服を着せ替えたあとなど、表示が古いままのときに押します。</li>
+      </ul>
+    </div>
+    <div id="upload" style="--k:var(--pink)">
+      <div class="sh"><h2>アップロードと元に戻す方法</h2></div>
+      <p>特別な操作は要りません。いつもどおり VRChat SDK のコントロールパネルから <b>Build &amp; Publish</b> するだけで、設定した形がアップロード用のアバターに反映されます。</p>
+      <ul class="dots">
+        <li>元の形に戻したいときは、アバターの中の <b>BreastCustomizer を削除</b>するか、オブジェクトを非表示（チェックを外す）にするだけです。</li>
+        <li>Unity 上の元のメッシュは変更されないので、何度でもやり直せます。</li>
+      </ul>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><p>アップロード前に確認したいときは、Unity の再生ボタン（▶）を押すと、アップロード時と同じ処理をかけた状態を確認できます（NDMF の機能）。</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="faq"><div class="wrap">
+  <div class="sh"><h2>困ったとき（よくある質問）</h2></div>
+  <div class="faq" id="faqList"></div>
+</div></section>
+</main>
+
+<canvas id="bgv" aria-hidden="true"></canvas>
+<footer><div class="wrap"><span>おっぱいカスタマイザー（Breast Customizer）· nHaruka · <a href="https://booth.pm/ja/items/9215409">BOOTH</a></span><span>2026年11月26日版</span></div></footer>
+
+<dialog id="lb"><button type="button" id="lbx" aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button><img id="lbi" alt=""><p id="lbc"></p></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* compare slider */
+const cmp=$('#cmp');
+const hb=document.querySelector('.heroband');let bgP=50;
+const setP=p=>{p=Math.max(0,Math.min(100,p));cmp.style.setProperty('--p',p+'%');hb.style.setProperty('--p',p);bgP=p;cmp.setAttribute('aria-valuenow',Math.round(p))};
+let drag=false;
+const fromEv=e=>{const r=cmp.getBoundingClientRect();setP((e.clientX-r.left)/r.width*100)};
+let demo=0;
+cmp.addEventListener('pointerdown',e=>{demo=-1;drag=true;cmp.setPointerCapture(e.pointerId);fromEv(e)});
+cmp.addEventListener('pointermove',e=>{if(drag)fromEv(e)});
+cmp.addEventListener('pointerup',()=>drag=false);
+cmp.addEventListener('pointercancel',()=>drag=false);
+cmp.addEventListener('keydown',e=>{demo=-1;const v=+cmp.getAttribute('aria-valuenow');if(e.key==='ArrowLeft'){setP(v-5);e.preventDefault()}if(e.key==='ArrowRight'){setP(v+5);e.preventDefault()}});
+
+/* setup cards */
+const sts=[...document.querySelectorAll('.st')];
+const openSt=(i,focus)=>{sts.forEach((c,j)=>{c.classList.toggle('on',j===i);c.classList.remove('flash');c.querySelector('.sth').setAttribute('aria-expanded',j===i)});const c=sts[i];void c.offsetWidth;c.classList.add('flash');if(focus){c.querySelector('.sth').focus({preventScroll:true});const r=c.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.5)c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
+sts.forEach((c,i)=>c.addEventListener('click',e=>{if(!c.classList.contains('on')){openSt(i,0);e.stopPropagation()}}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openSt(+b.dataset.go,1)}));
+
+/* first-load hint: the knob sweeps once */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now()+600;const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;const keys=[[0,50],[.3,88],[.72,12],[1,50]],D=3200;const step=t=>{if(demo<0)return;const k=Math.max(0,Math.min(1,(t-t0)/D));let i=0;while(i<keys.length-2&&k>keys[i+1][0])i++;const [k0,v0]=keys[i],[k1,v1]=keys[i+1];setP(v0+(v1-v0)*ease((k-k0)/(k1-k0)));if(k<1)demo=requestAnimationFrame(step)};demo=requestAnimationFrame(step)}
+
+/* copy */
+const cb=$('#copyBtn');
+cb.addEventListener('click',async()=>{const t=cb.querySelector('span');try{await navigator.clipboard.writeText($('#vpm').textContent);cb.classList.add('ok');t.textContent='コピーしました'}catch(e){t.textContent='選択してコピーしてください';const r=document.createRange();r.selectNodeContents($('#vpm'));getSelection().removeAllRanges();getSelection().addRange(r)}setTimeout(()=>{cb.classList.remove('ok');t.textContent='コピー'},1800)});
+
+
+/* inspector cards */
+const cards=[
+ ['01 対象','var(--c1)','i-target','セットアップで指定した体・服・胸ボーン。あとから変更したいときはここで直します','#setup'],
+ ['02 範囲','var(--c2)','i-range','どこまでを「胸」として動かすか（影響範囲）','#range'],
+ ['03 形','var(--c3)','i-grid','胸の形を変える 8 本のスライダー。メインの操作です','#shape'],
+ ['04 服','var(--c4)','i-shirt','服の追従のしかた（ウェイト補正・すき間・揺れ対策）','#cloth'],
+ ['05 プレビュー','var(--c5)','i-cam','シーンビューでの見え方の設定','#preview']];
+$('#cards').innerHTML=cards.map(c=>`<a href="${c[4]}" style="--k:${c[1]}"><span class="ci"><svg class="i"><use href="#${c[2]}"/></svg></span><b>${c[0]}</b></a>`).join('');
+
+/* shape picker */
+const S=[
+ ['小さく','大きく','胸全体の大きさ。単位は %（100 が元のまま）','shape-size-80','shape-size-120','80%','120%'],
+ ['上部ボリューム 少','大','胸の上側（デコルテ寄り）のふくらみ','shape-upper-minus','shape-upper-plus'],
+ ['短く','長く','前への突き出し具合。先端の丸みは保たれます','shape-length-minus','shape-length-plus'],
+ ['細く','太く','横幅。「短く」と組み合わせると平たい形に','shape-width-minus','shape-width-plus'],
+ ['つぶす','尖らせる','左＝先を引っ込めて横に広げる、右＝円すい形。体積は変わりません','shape-point-minus','shape-point-plus'],
+ ['上を向く','垂れる','胸の向き（ツンと上向き ⇔ 重さで下がる）','shape-droop-minus','shape-droop-plus'],
+ ['寄せる','離す','左右の胸の間隔','shape-gap-minus','shape-gap-plus'],
+ ['位置を下げる','上げる','胸の位置の上下','shape-height-down','shape-height-up']];
+const sl=$('#sl');
+sl.innerHTML=S.map((s,i)=>`<button type="button" role="tab" id="t${i}" aria-controls="view" aria-selected="false" tabindex="-1"><span class="si"><svg viewBox="0 0 28 28" aria-hidden="true"><use href="#s${i}"/></svg></span><span>${esc(s[0])}<span class="ar">⇔</span>${esc(s[1])}</span><span class="trk"><i></i></span></button>`).join('');
+const tabs=[...sl.children];
+let cur=0;
+const pick=(i,focus)=>{cur=i;const s=S[i];
+ tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1;t.querySelector('i').style.setProperty('--x','50%')});
+ if(focus)tabs[i].focus();
+ $('#li').src='img/'+s[3]+'.png';$('#li').alt=s[0]+'に動かした例';$('#ri').src='img/'+s[4]+'.png';$('#ri').alt=s[1]+'に動かした例';
+ $('#lv').textContent=s[5]||'−0.6';$('#rv').textContent=s[6]||'+0.6';
+ $('#lc').textContent='左：'+s[0];$('#rc').textContent='右：'+s[1];
+ $('#desc').innerHTML='<b>'+esc(s[0])+'<span class="ar">⇔</span>'+esc(s[1])+'</b>　'+esc(s[2]);
+ sl.dataset.cur=i};
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){pick((i+1)%S.length,1);e.preventDefault()}if(e.key==='ArrowUp'){pick((i+S.length-1)%S.length,1);e.preventDefault()}})});
+const nudge=x=>tabs[cur].querySelector('i').style.setProperty('--x',x);
+document.querySelectorAll('.pair figure').forEach((f,k)=>{f.addEventListener('pointerenter',()=>nudge(k?'88%':'12%'));f.addEventListener('pointerleave',()=>nudge('50%'))});
+pick(0);
+S.forEach(s=>{new Image().src='img/'+s[3]+'.png';new Image().src='img/'+s[4]+'.png'});
+
+/* faq */
+const F=[
+ ['設定画面が出ない／前提パッケージの画面が出る','NDMF と Modular Avatar が入っているか確認してください（<a href="#prep">用意するもの</a>）。'],
+ ['スライダーを動かしても形が変わらない','05 プレビューの「プレビュー表示」がオンか確認し、「プレビュー再計算」を押してください。BreastCustomizer がアバターの中にあるかも確認してください。'],
+ ['「胸ボーンが見つかりませんでした」と出る','Armature の中から胸のボーンを探し、左右の欄に手で入れてください（<a href="#setup">初回セットアップのステップ 3</a>）。'],
+ ['「〇〇には胸ボーンのウェイトが乗っていません」と出る','体の欄に別のメッシュが入っています。下に出る「〇〇を体に設定」ボタンを押してください。'],
+ ['胸の下で服が突き抜ける','スカートなど胸の下まで届く服が「服」の一覧に入っているか確認してください。'],
+ ['服が肌に埋まって見える','手を離して数秒待つと更新されます。それでも埋まる場合は「服との隙間」を少し上げてください。'],
+ ['形がガタガタになる／黄色い警告が出る','動かしすぎです。スライダーを戻すか、02 範囲の「影響範囲のぼかし」を大きくしてください。'],
+ ['胸の付け根に段差ができる','02 範囲の「影響範囲」や「影響範囲のぼかし」を大きくしてください。']];
+$('#faqList').innerHTML=F.map(f=>`<details><summary>${f[0]}<svg class="i"><use href="#i-chev"/></svg></summary><div class="a">${f[1]}</div></details>`).join('');
+
+/* lightbox */
+const lb=$('#lb');
+document.addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b||b.closest('.st:not(.on)'))return;const im=b.querySelector('img');$('#lbi').src=im.src;$('#lbi').alt=im.alt;const fc=b.closest('figure,.st')?.querySelector('figcaption');$('#lbc').textContent=fc?fc.textContent:im.alt;if(lb.showModal)lb.showModal()});
+$('#lbx').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+
+/* nav highlight */
+const links=[...document.querySelectorAll('#nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const full=['用意するもの','導入（インポート）','アバターに取り付ける','初回セットアップ','設定画面の見かた','形を変える','動かす範囲を調整する','服の追従を調整する','プレビューの設定','アップロードと元に戻す方法','困ったとき（よくある質問）'];
+const top=document.querySelector('.top'),nav=$('#nav'),tb=$('#tocbtn'),toc=$('#toc');
+toc.innerHTML=links.map((a,i)=>`<a href="${a.getAttribute('href')}">${full[i]}</a>`).join('');
+const tl=[...toc.children];
+const fit=()=>{top.classList.remove('compact');if(nav.scrollWidth>nav.clientWidth+1)top.classList.add('compact')};
+const ro=new ResizeObserver(fit);ro.observe(document.body);fit();
+const setToc=o=>{toc.hidden=!o;tb.setAttribute('aria-expanded',o)};
+tb.addEventListener('click',e=>{e.stopPropagation();setToc(toc.hidden)});
+tl.forEach(a=>a.addEventListener('click',()=>setToc(false)));
+document.addEventListener('click',e=>{if(!toc.hidden&&!toc.contains(e.target))setToc(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toc.hidden){setToc(false);tb.focus()}});
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const i=secs.indexOf(en.target);links.forEach((a,j)=>a.classList.toggle('on',j===i));tl.forEach((a,j)=>a.classList.toggle('on',j===i));$('#tocCur').textContent=i>=0?full[i]:'目次';const nv=$('#nav'),a=links[i];if(a.offsetLeft<nv.scrollLeft||a.offsetLeft+a.offsetWidth>nv.scrollLeft+nv.clientWidth)nv.scrollTo({left:a.offsetLeft-16})}})},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+
+/* hero background: scene grid + mesh that bulges around the cursor (parallax) */
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,HOVER=matchMedia('(hover: hover)').matches;
+let W=0,H=0,t=0,run=false,vis=true,raf=0,inside=false;
+const m={x:0,y:0,tx:0,ty:0},c={x:0,y:0,tx:0,ty:0};
+const resize=()=>{const r=hb.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);if(!inside){c.x=c.tx=W*.62;c.y=c.ty=H*.5}if(RM)draw()};
+hb.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=hb.getBoundingClientRect();c.tx=e.clientX-r.left;c.ty=e.clientY-r.top;inside=true;m.tx=c.tx/W*2-1;m.ty=c.ty/H*2-1});
+hb.addEventListener('pointerleave',()=>{inside=false;m.tx=0;m.ty=0});
+const crosses=(ctx,x0,y0,s,W,H,base,col,cx,cy,rad,hot)=>{ctx.lineWidth=1;for(let x=x0;x<W+s;x+=s)for(let y=y0;y<H+s;y+=s){const d=Math.hypot(x-cx,y-cy),n=d<rad?(1-d/rad)**2:0,L=4+n*5;ctx.strokeStyle=n>.02?`rgba(${hot},${.35+n*.5})`:`rgba(${col},${base})`;ctx.lineWidth=1.6+n*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke()}};
+const grid=()=>{const s=48,ox=-m.x*5,oy=-m.y*4;ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.beginPath();for(let x=((ox%s)+s)%s-s;x<W+s;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=((oy%s)+s)%s-s;y<H+s;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();crosses(ctx,((ox%s)+s)%s-s,((oy%s)+s)%s-s,s,W,H,.2,'255,255,255',c.x,c.y,190,'255,150,190')};
+const mesh=()=>{const sx=70,sy=60,ox=-m.x*21,oy=-m.y*15,rad=Math.min(220,Math.max(140,W*.15));const cols=Math.ceil(W/sx)+3,rows=Math.ceil(H/sy)+3,P=[];
+  for(let j=0;j<rows;j++){P[j]=[];for(let i=0;i<cols;i++){let x=(i-1)*sx+(j%2?sx/2:0)+ox%sx,y=(j-1)*sy+oy%sy;const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d<rad&&d>.1){const f=(1-d/rad)**2*26;x+=dx/d*f;y+=dy/d*f}P[j][i]=[x,y,d]}}
+  ctx.lineWidth=1;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=P[j][i],n=Math.max(0,1-a[2]/(rad*1.6));ctx.strokeStyle=`rgba(255,${200-n*90|0},${225-n*60|0},${.11+n*.25})`;ctx.beginPath();
+    if(i+1<cols){ctx.moveTo(a[0],a[1]);ctx.lineTo(P[j][i+1][0],P[j][i+1][1])}
+    if(j+1<rows){const b=P[j+1][i];ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);const k=j%2?i+1:i-1;if(k>=0&&k<cols){const e=P[j+1][k];ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1])}}
+    ctx.stroke()}};
+const calm=()=>{const g=ctx.createLinearGradient(0,0,W*.5,0);g.addColorStop(0,'rgba(20,18,40,.45)');g.addColorStop(1,'rgba(20,18,40,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W*.5,H)};
+const draw=()=>{ctx.clearRect(0,0,W,H);mesh();calm()};
+const tick=()=>{t++;
+  if(!HOVER){m.tx=(50-bgP)/50;const r=hb.getBoundingClientRect();m.ty=Math.max(-1,Math.min(1,-r.top/Math.max(1,H)*2))}
+  if(!inside){c.tx=W*(.62+Math.sin(t*.006)*.16);c.ty=H*(.5+Math.sin(t*.0093)*.22)}
+  m.x+=(m.tx-m.x)*.075;m.y+=(m.ty-m.y)*.075;c.x+=(c.tx-c.x)*.12;c.y+=(c.ty-c.y)*.12;
+  draw();if(run)raf=requestAnimationFrame(tick)};
+const start=()=>{if(RM||run||!vis||document.hidden)return;run=true;raf=requestAnimationFrame(tick)};
+const stop=()=>{run=false;cancelAnimationFrame(raf)};
+const hro=new ResizeObserver(resize);hro.observe(hb);
+const hio=new IntersectionObserver(es=>{vis=es[0].isIntersecting;vis?start():stop()});hio.observe(hb);
+document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+resize();start();
+}
+
+/* page background below the hero: faint grid (scroll parallax) + mesh in the side margins */
+{
+const cv=document.getElementById('bgv'),ctx=cv.getContext('2d');
+const crosses=(ctx,x0,y0,s,W,H,base,col,cx,cy,rad,hot)=>{ctx.lineWidth=1;for(let x=x0;x<W+s;x+=s)for(let y=y0;y<H+s;y+=s){const d=Math.hypot(x-cx,y-cy),n=d<rad?(1-d/rad)**2:0,L=4+n*5;ctx.strokeStyle=n>.02?`rgba(${hot},${.35+n*.5})`:`rgba(${col},${base})`;ctx.lineWidth=1.6+n*1.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-L,y);ctx.lineTo(x+L,y);ctx.moveTo(x,y-L);ctx.lineTo(x,y+L);ctx.stroke()}};
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(RM){cv.remove()}else{
+const HOVER=matchMedia('(hover: hover)').matches;
+const CW=1180;
+let W=0,H=0,sy=scrollY,ey=scrollY,raf=0,inside=false;
+const m={x:0,y:0,tx:0,ty:0},c={x:-999,y:-999,tx:-999,ty:-999};
+const secs=[...document.querySelectorAll('main .band')];
+let ink='0,0,0',tint=[201,42,98];
+const probe=document.createElement('i');probe.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+const rgb=s=>(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
+const colorOf=(el,v)=>{probe.style.color=v;el.appendChild(probe);const r=rgb(getComputedStyle(probe).color);probe.remove();return r};
+let tints=[];
+const readColors=()=>{ink=colorOf(document.body,'var(--ink)').join(',');tints=secs.map(sec=>colorOf(sec,'var(--k,var(--pink))'));wake()};
+new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+const resize=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);wake()};
+const gutter=()=>Math.max(0,(W-CW)/2);
+addEventListener('scroll',()=>{sy=scrollY;wake()},{passive:true});
+addEventListener('resize',resize);
+if(HOVER){addEventListener('pointermove',e=>{c.tx=e.clientX;c.ty=e.clientY;inside=true;m.tx=e.clientX/W*2-1;m.ty=e.clientY/H*2-1;wake()},{passive:true});
+document.addEventListener('pointerleave',()=>{inside=false;wake()})}
+const curTint=()=>{const mid=H*.5;for(let i=0;i<secs.length;i++){const r=secs[i].getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)return tints[i]||tint}return tint};
+const hero=document.querySelector('.heroband');
+const draw=()=>{ctx.clearRect(0,0,W,H);
+  const top=Math.max(0,hero.getBoundingClientRect().bottom);if(top>=H)return;
+  ctx.save();ctx.beginPath();ctx.rect(0,top,W,H-top);ctx.clip();
+  /* far: grid, moves at 0.6x scroll */
+  const s=48,ox=-m.x*4,oy=-(ey*.6)-m.y*3;
+  ctx.strokeStyle=`rgba(${ink},.045)`;ctx.lineWidth=1;ctx.beginPath();
+  for(let x=((ox%s)+s)%s-s;x<W+s;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+  for(let y=((oy%s)+s)%s-s;y<H+s;y+=s){ctx.moveTo(0,y);ctx.lineTo(W,y)}
+  ctx.stroke();
+  crosses(ctx,((ox%s)+s)%s-s,((oy%s)+s)%s-s,s,W,H,.13,ink,inside?c.x:-999,inside?c.y:-999,160,curTint().join(','));
+  /* keep the reading column quieter */
+  const g0=gutter(),cx0=Math.max(0,g0),cx1=W-cx0;
+  ctx.globalCompositeOperation='destination-out';
+  const fade=ctx.createLinearGradient(cx0,0,cx1,0);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.08,'rgba(0,0,0,.55)');fade.addColorStop(.92,'rgba(0,0,0,.55)');fade.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=fade;ctx.fillRect(cx0,top,cx1-cx0,H-top);
+  ctx.globalCompositeOperation='source-over';
+  /* near: mesh only in wide side margins */
+  const gw=g0+Math.max(16,W*.04)-24;
+  if(gw>=90){
+    const [r,g,b]=curTint(),sx=64,sy2=56,mx=-m.x*12,my=-(ey*.85)-m.y*9,rad=170;
+    for(const side of [0,1]){
+      const x0=side?W-gw:0;
+      ctx.save();ctx.beginPath();ctx.rect(x0,top,gw,H-top);ctx.clip();
+      const cols=Math.ceil(gw/sx)+3,j0=Math.floor((-my)/sy2)-1,rows=Math.ceil(H/sy2)+3,P=[];
+      for(let jj=0;jj<rows;jj++){const j=j0+jj;P[jj]=[];for(let i=0;i<cols;i++){let x=x0+(i-1)*sx+(j%2?sx/2:0)+(mx%sx),y=j*sy2+my;const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(inside&&d<rad&&d>.1){const f=(1-d/rad)**2*22;x+=dx/d*f;y+=dy/d*f}
+        const edge=side?(x-x0)/gw:1-(x-x0)/gw;P[jj][i]=[x,y,inside?d:1e9,Math.max(0,Math.min(1,edge*1.4))]}}
+      ctx.lineWidth=1;
+      for(let jj=0;jj<rows;jj++)for(let i=0;i<cols;i++){const a=P[jj][i],n=Math.max(0,1-a[2]/(rad*1.5));const al=(.07+n*.3)*a[3];if(al<.01)continue;
+        ctx.strokeStyle=n>0?`rgba(${r},${g},${b},${al})`:`rgba(${ink},${al})`;ctx.beginPath();
+        if(i+1<cols){ctx.moveTo(a[0],a[1]);ctx.lineTo(P[jj][i+1][0],P[jj][i+1][1])}
+        if(jj+1<rows){const bb=P[jj+1][i];ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);const k=(j0+jj)%2?i+1:i-1;if(k>=0&&k<cols){const e=P[jj+1][k];ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1])}}
+        ctx.stroke()}
+      ctx.restore()}
+  }
+  ctx.restore()};
+let running=false;
+const tick=()=>{m.x+=(m.tx-m.x)*.08;m.y+=(m.ty-m.y)*.08;ey+=(sy-ey)*.35;c.x+=(c.tx-c.x)*.15;c.y+=(c.ty-c.y)*.15;
+  draw();
+  const busy=Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)>.002||Math.abs(sy-ey)>.3||Math.abs(c.tx-c.x)+Math.abs(c.ty-c.y)>.5;
+  if(busy&&!document.hidden){raf=requestAnimationFrame(tick)}else{running=false;ey=sy;draw()}};
+function wake(){if(!running){running=true;raf=requestAnimationFrame(tick)}}
+resize();readColors();
+}
+}
+}
+</script>
+</body>
+</html>
